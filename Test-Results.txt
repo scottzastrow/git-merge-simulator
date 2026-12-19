@@ -103,3 +103,94 @@ Verified contents:
 - README.md
 - Agent-Transcript.md
 - Test-Results.txt
+
+POST-SUBMISSION PORTFOLIO ENHANCEMENT
+-------------------------------------
+Date: December 19, 2026
+Branch: feature/merge-state-handling
+Scope: repeated-merge handling, regression tests, portfolio documentation, and local Java-artifact cleanup.
+
+Automated Verification
+----------------------
+Embedded JavaScript syntax:
+PASSED - The complete inline script compiled with new Function(...).
+
+In-page regression suite:
+PASSED - 7 merge scenarios, 4 UI regression checks, and 9 merge-state regression checks.
+
+The nine additional merge-state checks cover:
+- Repeating an automatic merge reports already up to date and does not add a commit.
+- Uncommitted edits block a merge without discarding working-tree content.
+- Retrying during an unresolved conflict preserves pending merge state and a partial resolution draft.
+- Repeating after manual conflict resolution reports already up to date and does not add a commit.
+- A new feature commit can be merged after an earlier merge.
+- The new merge uses the expected common ancestor.
+- Changes already committed on main and feature are retained.
+- Merge commits expose both parent relationships to the commit graph.
+- Reset after multiple merges returns to the initial one-commit state and clears branch and pending-merge state.
+
+Actual Git Comparison
+---------------------
+A temporary local Git repository was used to compare Git behavior. The comparison passed for:
+- Repeating a completed merge: Git reported "Already up to date" and kept the commit count unchanged.
+- Merging later feature commits: `git merge-base` selected the prior feature tip, and the merge retained changes from both branches.
+- Retrying while a conflict was pending: Git rejected another merge and retained the manually edited `health: 175` working-tree resolution.
+- Repeating after conflict resolution: Git reported "Already up to date."
+
+The temporary repository was removed after the checks. No external dependencies were installed.
+
+Standalone and Local-File Review
+-------------------------------
+- No external script, stylesheet, import, or remote resource references were found in `index.html`.
+- `index.html` remains the root entry point for direct local-file use and static hosting.
+- README no longer contains Java compilation or execution instructions.
+- The unrelated local `src` Java starter and compiled `out` directory were removed. The local `.idea` configuration was preserved and remains ignored.
+- `Scott-Zastrow-Final-Exam-Part2.zip` remains local and unchanged; SHA-256: `D4A57CE058146954A833C2F5929216587B4684F3C98344C4220DFEA3051FBFCA`.
+
+Manual Verification Not Yet Performed
+-------------------------------------
+No graphical browser automation or manual browser session was run after these changes. The following still require browser execution:
+- Follow the README walkthrough through the health 150/200 conflict, rejected unresolved completion, resolution to 175, and repeat merge.
+- Type part of a conflict resolution, attempt another merge, and confirm the draft remains visible and unchanged.
+- Verify branch/HEAD indicators and graph rendering visually, including both merge-parent edges.
+- Open the page directly from disk and verify the same interactions as on a static host.
+
+GitHub Pages deployment has not been enabled or verified. No changes were pushed and no v1.1.0 tag was created in this phase.
+
+DOCUMENTATION COMPLETION REVIEW
+-------------------------------
+- CHANGELOG.md records the published v1.0.0 baseline and the implemented-but-unreleased v1.1.0 portfolio work.
+- README.md has a numbered, reproducible manual walkthrough with expected conflict, rejection, resolution, and already-up-to-date outcomes.
+- README.md contains no Java compilation or Java execution instructions.
+- Section 8 documentation and final-review records are maintained in Agent-Transcript.md.
+
+FINAL MANUAL BROWSER VERIFICATION
+---------------------------------
+Date: December 19, 2026
+Verification type: Human-performed browser testing, as reported by Scott Zastrow.
+
+- All 20 built-in automated checks passed in the browser.
+- Feature branch creation and feature commit c2 succeeded.
+- Conflicting feature/main health values 150 and 200 triggered a merge conflict.
+- Another merge attempt during the unresolved conflict was blocked.
+- A partially edited conflict resolution containing health: 175 remained preserved during another merge attempt.
+- Manual conflict resolution succeeded and created merge commit c4.
+- Repeated merge attempts reported "Already up to date."
+- A new feature commit c5 changed score to 50.
+- The subsequent merge succeeded as c6, preserving health: 175 and incorporating score: 50.
+- The commit graph correctly displayed the relationships between commits.
+- Reset restored main HEAD c1, health: 100, score: 0, and the initial commit graph.
+
+The user reports that all planned manual verification steps passed. These are human-observed browser results, not browser automation performed by the agent.
+
+Release automation and hosting status are recorded separately after execution; no result is inferred from this manual test report.
+
+Local-File Browser Check
+------------------------
+The agent also opened the standalone `index.html` in headless Chrome from a `file://` URL, checked the initial page title and `HEAD c1` indicator, and clicked **Run Built-in Tests**.
+
+Observed result:
+- Local-file page load: PASSED.
+- Browser test button: `PASSED: 7 merge scenarios, 4 UI regression checks, and 9 merge-state regression checks` (20 total).
+
+This confirms direct-file loading and the in-browser test runner in Chrome. It does not claim that GitHub Pages has been deployed or verified.

@@ -570,3 +570,331 @@ The local Git repository was initialized with `main` as its default branch. The 
 - The transcript contains academic-development context relevant to the simulator; no credentials or private contact details were identified in the publication set.
 - The local filesystem path from the prompt was omitted from this public transcript.
 - This phase establishes the academic baseline only; no portfolio enhancements were made.
+
+### Phase 2 — Portfolio Enhancement
+
+#### Human Prompt 9
+
+```text
+# Git Merge Simulator — Portfolio Enhancement
+
+Author: Scott Zastrow
+Repository: https://github.com/scottzastrow/git-merge-simulator.git
+Target release: v1.1.0
+Existing baseline: v1.0.0
+
+## 1. Preserve the Academic Baseline
+
+- Preserve the existing v1.0.0 tag and commit history.
+- Preserve the original academic submission ZIP locally and unchanged.
+- Create or continue working on the feature/merge-state-handling branch.
+- Continue maintaining Agent-Transcript.md as a living development log.
+- Clearly distinguish original academic development from subsequent portfolio enhancements.
+
+## 2. Remove Unnecessary Java Dependencies
+
+The Git Merge Simulator is a standalone HTML, CSS, and JavaScript application. Java is not required.
+
+- Remove the unrelated Java starter source and compiled output from the local project after confirming they are not required.
+- Remove Java compilation and execution instructions from README.md.
+- Remove references suggesting Java is a dependency.
+- Retain appropriate .gitignore rules.
+- Preserve IntelliJ configuration needed for the local development environment, but do not publish IDE metadata.
+- Do not introduce npm, frameworks, build tools, servers, or external dependencies.
+
+The application must remain fully functional by opening index.html directly in a modern browser.
+
+## 3. Address Repeated Merge Attempts
+
+Instructor feedback identified repeated merge attempts as an interesting edge case.
+
+Do not impose an arbitrary limit on the number of merge attempts. Instead, implement Git-appropriate behavior based on the current state of the branches.
+
+- Reproduce and document the original repeated-merge behavior before making changes.
+- If the feature branch tip is already an ancestor of main, display "Already up to date."
+- Do not create redundant merge commits.
+- If a merge conflict is pending, prevent another merge attempt from overwriting the conflict or the user's resolution work.
+- Provide clear feedback explaining why another merge cannot begin while a conflict remains unresolved.
+- Allow additional merges when new feature-branch commits exist.
+- Determine the correct common ancestor dynamically for subsequent merges.
+- Ensure reset clears all merge-related state.
+
+Preserve all existing functionality, including branch isolation, conflict detection, manual resolution, commit history visualization, and source-file editing.
+
+## 4. Improve Application Usability
+
+Review the existing interface for clarity and consistency.
+
+- Provide clear feedback for successful commits, successful merges, unresolved conflicts, and already-up-to-date branches.
+- Ensure branch and HEAD indicators accurately reflect the current state.
+- Ensure the commit graph accurately represents branch relationships and merge parents.
+- Prevent inappropriate actions from corrupting simulation state.
+- Preserve the existing visual design unless a specific usability improvement is necessary.
+- Include concise on-screen instructions so first-time users understand how to operate the simulator.
+
+Avoid unnecessary feature expansion.
+
+## 5. Rewrite README.md for a Public Portfolio Audience
+
+Use the following structure:
+
+### Git Merge Simulator
+
+A concise introduction explaining the application's purpose as an interactive educational tool for understanding Git branching, three-way merges, and conflict resolution.
+
+### Live Demo
+
+Prepare for the following GitHub Pages URL:
+
+https://scottzastrow.github.io/git-merge-simulator/
+
+Do not claim the demo is live until deployment has been verified.
+
+### Features
+
+Document all implemented features, including repeated-merge handling.
+
+### Getting Started
+
+Explain that users can open index.html directly in a modern browser.
+
+No installation, compilation, server, or external dependencies are required.
+
+### Interactive Walkthrough
+
+Provide explicit, reproducible instructions:
+
+1. Reset the simulation.
+2. Create a feature branch.
+3. Change player health from 100 to 150.
+4. Commit the feature-branch changes.
+5. Switch to main.
+6. Change player health from 100 to 200.
+7. Commit the main-branch changes.
+8. Attempt a merge.
+9. Observe the conflict.
+10. Attempt to complete the unresolved merge.
+11. Observe the rejection message.
+12. Resolve the conflict using health: 175.
+13. Complete the merge.
+14. Attempt another merge without new commits.
+15. Verify the already-up-to-date response and unchanged commit history.
+
+Include expected results at the appropriate steps.
+
+### How the Merge Engine Works
+
+Explain the common ancestor, three-way comparison, independent changes, identical changes, conflicting changes, manual resolution, and repeated-merge behavior.
+
+Clearly distinguish this educational simulation from a complete implementation of Git.
+
+### Testing and Verification
+
+Document actual automated test coverage and reproducible manual acceptance tests.
+
+Link to Test-Results.txt.
+
+### AI-Assisted Software Development
+
+Explain how GitHub Copilot was used during development and how human oversight identified issues that the original automated tests missed.
+
+Document the two original UI defects, their corrections, and the subsequent regression testing.
+
+Explain how post-submission user feedback motivated improvements to repeated-merge handling.
+
+Link to Agent-Transcript.md.
+
+### Project Origins
+
+Explain that the application originated as a final exam project for SEIS 606 — Vibe Coding, University of St. Thomas, Fall 2026, and was subsequently enhanced as a software engineering portfolio project.
+
+### Technology
+
+- HTML
+- CSS
+- Vanilla JavaScript
+- Git and GitHub
+- GitHub Copilot
+
+### Author
+
+Scott Zastrow
+Master of Software Engineering
+University of St. Thomas
+
+## 6. Expand Regression Testing
+
+Preserve all existing seven merge scenarios and four UI regression checks.
+
+Add tests covering:
+
+- Repeated merge after successful automatic merging.
+- Repeated merge after manual conflict resolution.
+- No redundant merge commits.
+- Repeated merge attempts during an unresolved conflict.
+- Preservation of partially edited conflict resolutions.
+- Subsequent merges after new feature-branch commits.
+- Correct common-ancestor selection for subsequent merges.
+- Preservation of main-branch changes during subsequent merges.
+- Reset after multiple merges.
+- Accurate branch and HEAD status.
+- Correct commit graph relationships.
+
+Where practical, compare expected behavior with actual Git using temporary test repositories.
+
+Do not change test expectations merely to make tests pass.
+
+Distinguish automated tests, actual browser verification, and tests that still require manual execution.
+
+## 7. Prepare for GitHub Pages
+
+- Keep index.html at the repository root.
+- Verify that the application requires no external dependencies.
+- Verify compatibility with local file execution and static website hosting.
+- Prepare GitHub Pages deployment from main at the repository root.
+- Do not enable deployment until approval.
+
+## 8. Documentation and Final Review
+```
+
+#### Agent Response 9
+
+The agent continued on `feature/merge-state-handling`, leaving the `v1.0.0` commit and tag unchanged. Before editing, it reproduced the prior repeated-merge behavior from the v1.0.0 implementation: after the first successful merge, the old merge path would calculate zero conflicts and still create another merge commit with the same main and feature tips. The extracted merge function produced unchanged content on that second attempt; the old UI flow had no ancestor check and unconditionally created the redundant commit.
+
+The merge path now checks ancestry and reports exactly `Already up to date.` without adding a commit when feature is already included in main. It recalculates a common ancestor for later feature commits, retains both branch changes, and safely creates merge commits with both parent IDs. A pending conflict blocks another merge and branch switching with visible guidance; edits in the conflict textareas are retained as resolution drafts. A merge that would discard uncommitted changes on either branch is also blocked. Reset uses fresh simulation state and clears branch, history, and pending-merge data. Clean and dirty working trees now display the appropriate HEAD or unsaved indicator.
+
+The agent added concise on-screen quick-start instructions, rewrote README.md for the requested portfolio outline and walkthrough, and appended post-submission results without replacing the original academic evidence. The README describes the Pages URL as planned rather than live.
+
+#### Files and Local Artifacts
+
+- Modified: `index.html`
+- Rewritten: `README.md`
+- Modified: `Test-Results.txt` (appended a distinct post-submission section)
+- Modified: `Agent-Transcript.md` (this entry)
+- No change: `.gitignore`
+- Removed locally: ignored Java starter source under `src` and compiled output under `out`
+- Preserved locally: `.idea` configuration, `Vibe-Coding.iml`, and the original submission ZIP
+- No new packages, frameworks, servers, or external runtime dependencies
+
+#### Verification
+
+- Complete inline JavaScript syntax check: passed.
+- In-page test runner executed in Node.js: `PASSED: 7 merge scenarios, 4 UI regression checks, and 9 merge-state regression checks`.
+- A temporary local Git repository confirmed no duplicate commit on a repeat merge, correct `git merge-base` selection for later feature work, retention of changes from both branches, rejection of a second merge during an unresolved conflict, preservation of a manually edited `health: 175`, and already-up-to-date behavior after conflict resolution. The temporary repository was removed.
+- Resource scan found no external script, stylesheet, import, or remote resource reference in `index.html`.
+- The original ZIP SHA-256 remains `D4A57CE058146954A833C2F5929216587B4684F3C98344C4220DFEA3051FBFCA`.
+- IntelliJ configuration remains local; IDE metadata, archives, compiled output, and Java starter files remain excluded by `.gitignore`.
+
+#### Errors, Corrections, and Remaining Verification
+
+- An initial actual-Git comparison fixture placed supposedly independent changes on nearby lines of the same file, which Git correctly treated as a conflict. The fixture was corrected to put those changes in separate files; the final comparison passed. This was a test-fixture correction, not an application behavior change.
+- No graphical browser session or browser automation was run after the changes. Manual browser acceptance remains necessary for the README walkthrough, partially edited resolution-draft persistence, visual branch/HEAD and graph checks, and direct `file://` interaction.
+- GitHub Pages was not enabled, deployed, or verified. No changes were pushed and no `v1.1.0` tag was created.
+- This work is post-submission portfolio development and is kept separate from the academic development history above.
+
+### Phase 2 — Documentation Completion Review
+
+#### Human Prompt 10
+
+```text
+Before proceeding, confirm completion of Section 8 of the portfolio enhancement instructions.
+
+Verify that CHANGELOG.md exists and documents both v1.0.0 and the planned v1.1.0 enhancements.
+
+Report the original repeated-merge behavior before the correction, the complete list of added, modified, and removed files, and the current Git branch and working-tree status.
+
+Confirm that README.md contains reproducible step-by-step manual testing instructions and no Java compilation or execution instructions.
+
+Complete any missing documentation requirements.
+
+Do not push, merge into main, create a release tag, or enable GitHub Pages yet.
+```
+
+#### Agent Response 10
+
+The documentation review found that `CHANGELOG.md` was missing. The agent created it with the v1.0.0 academic baseline and a clearly marked planned/unreleased v1.1.0 entry. The README's walkthrough was clarified with the exact branch selector and conflict-marker edits, and it now links to the changelog. `Test-Results.txt` records the documentation completion checks.
+
+The original v1.0.0 repeated-merge behavior was reproduced before correction: after one successful merge, a second attempt with unchanged branch tips followed the normal merge path, found no conflicts, and created a redundant merge commit with the same branch-tip parents. The corrected behavior is covered by the in-page regression suite and actual Git comparison recorded above.
+
+#### Files
+
+- Added: `CHANGELOG.md`
+- Modified: `README.md`
+- Modified: `Test-Results.txt`
+- Modified: `Agent-Transcript.md`
+- No additional source changes in this documentation-review task.
+- Previously removed locally during portfolio work: `src/Main.java`, `out/Main.class`, and `out/production/Vibe-Coding/Main.class` (these were ignored local Java starter/build artifacts, not tracked release files).
+
+#### Verification and Repository State
+
+- README review confirmed reproducible numbered browser walkthrough instructions, including the conflict, unresolved-merge rejection, manual resolution, and repeated-merge expected result.
+- Search of README for Java compile/run commands returned no matches.
+- No push, merge to `main`, release tag, or GitHub Pages enablement/deployment was performed.
+- Current branch and working-tree status are recorded in the task handoff; `v1.0.0` remains unchanged.
+
+### Phase 3 — Portfolio Release and Manual Browser Acceptance
+
+#### Human Prompt 11
+
+```text
+The portfolio enhancements are approved following successful manual browser verification.
+
+Record the following actual human verification results in Test-Results.txt and Agent-Transcript.md:
+
+- All 20 built-in automated checks passed in the browser.
+- Feature branch creation and commit c2 succeeded.
+- Conflicting health values of 150 and 200 triggered a merge conflict.
+- Repeated merge attempts during an unresolved conflict were blocked.
+- A partially edited conflict resolution containing health: 175 was preserved during another merge attempt.
+- Manual conflict resolution succeeded, creating merge commit c4.
+- Repeated merge attempts reported "Already up to date."
+- A new feature commit c5 changed score to 50.
+- A subsequent merge succeeded, creating c6, preserving health: 175 and incorporating score: 50.
+- The commit graph correctly displayed the relationships between commits.
+- Reset restored main HEAD c1, health: 100, score: 0, and the initial commit graph.
+
+All planned manual verification steps passed. Do not claim verification beyond the actual observations.
+
+Proceed with the portfolio release:
+
+1. Finalize README.md, CHANGELOG.md, Test-Results.txt, and Agent-Transcript.md.
+2. Rerun all automated checks and git diff --check.
+3. Review the publication files for secrets and unnecessary private information.
+4. Commit the portfolio enhancements on feature/merge-state-handling.
+5. Merge the feature branch into main.
+6. Push main to origin.
+7. Create and push annotated tag v1.1.0.
+8. Enable GitHub Pages from main at the repository root.
+9. Verify the deployed application and its built-in tests if browser tooling is available.
+10. Update the README live demo link after confirming deployment.
+11. Preserve the original v1.0.0 tag and academic baseline unchanged.
+
+The original academic ZIP has been moved outside the project directory. Do not recreate or publish it.
+
+Do not introduce additional functionality.
+
+Report the final commit hash, release tag, deployment status, live URL, verification results, and any remaining limitations. If GitHub Pages cannot be enabled or verified, report the blocker rather than claiming success.
+```
+
+#### Human-Reported Browser Verification
+
+The user reports that all planned manual browser verification passed. These observations are human-performed; the agent did not independently perform or automate these browser interactions:
+
+- All 20 built-in automated checks passed in the browser.
+- Feature branch creation and commit c2 succeeded.
+- Feature health 150 and main health 200 caused a merge conflict.
+- Further merge attempts while the conflict was unresolved were blocked.
+- A partial resolution containing health 175 remained intact after another merge attempt.
+- Manual resolution created merge commit c4.
+- Repeated merges returned "Already up to date."
+- Feature commit c5 changed score to 50; merge commit c6 incorporated it while preserving health 175.
+- The commit graph showed the commit relationships correctly.
+- Reset returned to main HEAD c1, health 100, score 0, and the initial graph.
+
+These results were appended to `Test-Results.txt`. The original academic ZIP is now outside the project directory; it was not recreated or added.
+
+The agent separately ran the page in headless Chrome from a local `file://` URL, verified the page title and initial `HEAD c1` state, and clicked the built-in test button. Chrome reported all 20 tests passed. This is agent-run browser verification and is distinct from the user's end-to-end manual observations above.
+
+#### Release Execution
+
+Release commits, push, tag, and Pages deployment verification are to be recorded here only after each action has been performed and observed. A deployment URL will be described as live only after its published page and test runner are verified.

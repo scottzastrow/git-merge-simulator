@@ -250,6 +250,11 @@ Date: December 16, 2026
       </section>
 
       <section class="card">
+        <h2>Quick start</h2>
+        <p class="subtitle">Create a feature branch, make and commit edits on both branches, then merge feature into main. Resolve any conflict markers before completing a conflicted merge.</p>
+      </section>
+
+      <section class="card">
         <h2>Checks</h2>
         <button id="testButton" type="button">Run Built-in Tests</button>
         <div id="testOutput" class="status" aria-live="polite">No tests run.</div>
@@ -565,6 +570,13 @@ Date: December 16, 2026
 
     function switchBranch(branch) {
       if (!state.branches[branch]) return;
+      if (state.pendingMerge) {
+        const message = "Resolve or cancel the pending merge before switching branches. Your conflict-resolution edits are preserved.";
+        document.getElementById("branchSelect").value = state.head;
+        setStatus(message, "warning");
+        setResolutionStatus(message, "warning");
+        return;
+      }
       saveEditorToWorking();
       state.head = branch;
       if (!state.working[branch]) {
@@ -601,127 +613,192 @@ Date: December 16, 2026
         return;
       }
 
-      const id = `c${state.nextCommit++}`;
-      const commit = {
-        id,
-        label: `${branch} edit`,
-        branch,
-        parents: [state.branches[branch]],
-        files: workingFiles,
-        merge: false
-      };
-      state.commits.push(commit);
-      state.branches[branch] = id;
-      state.working[branch] = cloneFiles(workingFiles);
+      const id = createCommitInState(state, branch, workingFiles);
       renderEditor();
       renderGraph();
       setStatus(`Committed changes to ${branch} as ${id}.`, "success");
     }
 
-    function getAncestors(commitId) {
-      const ancestors = new Set();
-      function visit(id) {
-        if (!id || ancestors.has(id)) return;
-        ancestors.add(id);
-        const commit = state.commits.find(item => item.id === id);
-        if (commit) commit.parents.forEach(visit);
-      }
-      visit(commitId);
-      return ancestors;
+    function createCommitInState(simulation, branch, files) {
+      const id = `c${simulation.nextCommit++}`;
+      simulation.commits.push({
+        id,
+        label: `${branch} edit`,
+        branch,
+        parents: [simulation.branches[branch]],
+        files: cloneFiles(files),
+        merge: false
+      });
+      simulation.branches[branch] = id;
+      simulation.working[branch] = cloneFiles(files);
+      return id;
     }
 
-    function findCommonAncestor(oursId, theirsId) {
-      const oursAncestors = getAncestors(oursId);
-      let candidate = theirsId;
-      const visited = new Set();
-
-      while (candidate && !visited.has(candidate)) {
-        if (oursAncestors.has(candidate)) return candidate;
-        visited.add(candidate);
-        const commit = state.commits.find(item => item.id === candidate);
-        candidate = commit && commit.parents.length ? commit.parents[0] : null;
+    function ancestorDistances(commitId, commits) {
+      const distances = new Map();
+      const queue = [[commitId, 0]];
+      for (let index = 0; index < queue.length; index++) {
+        const [id, distance] = queue[index];
+        if (!id || (distances.has(id) && distances.get(id) <= distance)) continue;
+        distances.set(id, distance);
+        const commit = commits.find(item => item.id === id);
+        if (commit) {
+          for (const parentId of commit.parents) queue.push([parentId, distance + 1]);
+        }
       }
-      return oursAncestors.has(theirsId) ? theirsId : "c1";
+      return distances;
     }
 
-    function mergeFeatureIntoMain() {
-      if (state.pendingMerge) {
-        setStatus("Resolve the current merge conflict before trying another merge.", "warning");
-        return;
-      }
-      if (state.head !== "main") {
-        setStatus("Switch to main before merging feature into main.", "warning");
-        return;
-      }
-      if (!state.branches.feature) {
-        setStatus("Create the feature branch first.", "warning");
-        return;
-      }
+    function getAncestors(commitId, commits = state.commits) {
+      return new Set(ancestorDistances(commitId, commits).keys());
+    }
 
-      const mainId = state.branches.main;
-      const featureId = state.branches.feature;
-      if (mainId === featureId) {
-        setStatus("Main and feature are unchanged since feature creation. Nothing to merge.", "warning");
-        return;
-      }
+    function isAncestor(ancestorId, descendantId, commits = state.commits) {
+      return getAncestors(descendantId, commits).has(ancestorId);
+    }
 
-      const baseId = findCommonAncestor(mainId, featureId);
-      const baseCommit = state.commits.find(item => item.id === baseId);
-      const mainCommit = state.commits.find(item => item.id === mainId);
-      const featureCommit = state.commits.find(item => item.id === featureId);
-      const baseFiles = cloneFiles(baseCommit.files);
-      const mainFiles = cloneFiles(mainCommit.files);
-      const featureFiles = cloneFiles(featureCommit.files);
+    function findCommonAncestor(oursId, theirsId, commits = state.commits) {
+      const oursDistances = ancestorDistances(oursId, commits);
+      const theirsDistances = ancestorDistances(theirsId, commits);
+      const common = [...oursDistances.keys()].filter(id => theirsDistances.has(id));
+      if (common.length === 0) return null;
+      const commitOrder = new Map(commits.map((commit, index) => [commit.id, index]));
+      common.sort((a, b) => {
+        const distanceA = oursDistances.get(a) + theirsDistances.get(a);
+        const distanceB = oursDistances.get(b) + theirsDistances.get(b);
+        return distanceA - distanceB ||
+          Math.max(oursDistances.get(a), theirsDistances.get(a)) -
+            Math.max(oursDistances.get(b), theirsDistances.get(b)) ||
+          commitOrder.get(b) - commitOrder.get(a);
+      });
+      return common[0];
+    }
+
+    function mergeBranchFiles(baseFiles, mainFiles, featureFiles) {
       const mergedFiles = {};
       let conflictCount = 0;
-
-      for (const name of new Set([...Object.keys(baseFiles), ...Object.keys(mainFiles), ...Object.keys(featureFiles)])) {
-        const baseText = baseFiles[name] || "";
-        const mainText = mainFiles[name] || "";
-        const featureText = featureFiles[name] || "";
-        const result = mergeTextFiles(baseText, mainText, featureText);
+      const names = new Set([
+        ...Object.keys(baseFiles),
+        ...Object.keys(mainFiles),
+        ...Object.keys(featureFiles)
+      ]);
+      for (const name of names) {
+        const result = mergeTextFiles(
+          baseFiles[name] || "",
+          mainFiles[name] || "",
+          featureFiles[name] || ""
+        );
         mergedFiles[name] = result.text;
         conflictCount += result.conflicts;
       }
-
-      if (conflictCount > 0) {
-        state.pendingMerge = {
-          mainId,
-          featureId,
-          baseId,
-          mergedFiles,
-          conflictCount
-        };
-        showResolutionPanel();
-        setStatus(
-          `Merge stopped: ${conflictCount} conflict${conflictCount === 1 ? "" : "s"} found. Resolve all conflict markers to complete the merge.`,
-          "error"
-        );
-        return;
-      }
-
-      createMergeCommit(mergedFiles, mainId, featureId);
+      return { mergedFiles, conflictCount };
     }
 
-    function createMergeCommit(files, mainId, featureId) {
-      const id = `c${state.nextCommit++}`;
-      const commit = {
+    function createMergeCommitInState(simulation, files, mainId, featureId) {
+      const id = `c${simulation.nextCommit++}`;
+      simulation.commits.push({
         id,
         label: "Merge feature into main",
         branch: "main",
         parents: [mainId, featureId],
         files: cloneFiles(files),
         merge: true
-      };
-      state.commits.push(commit);
-      state.branches.main = id;
-      state.working.main = cloneFiles(files);
-      state.pendingMerge = null;
+      });
+      simulation.branches.main = id;
+      simulation.working.main = cloneFiles(files);
+      simulation.pendingMerge = null;
+      return id;
+    }
+
+    function attemptMerge(simulation) {
+      if (simulation.pendingMerge) {
+        return { type: "pending" };
+      }
+      if (simulation.head !== "main") {
+        return { type: "blocked", message: "Switch to main before merging feature into main." };
+      }
+      if (!simulation.branches.feature) {
+        return { type: "blocked", message: "Create the feature branch first." };
+      }
+
+      const mainId = simulation.branches.main;
+      const featureId = simulation.branches.feature;
+      if (isAncestor(featureId, mainId, simulation.commits)) {
+        return { type: "up-to-date" };
+      }
+      if (
+        isWorkingTreeDirty(simulation, "main") ||
+        isWorkingTreeDirty(simulation, "feature")
+      ) {
+        return {
+          type: "blocked",
+          message: "Commit or discard uncommitted changes on main and feature before merging."
+        };
+      }
+
+      const baseId = findCommonAncestor(mainId, featureId, simulation.commits);
+      if (!baseId) return { type: "error", message: "Unable to find a common ancestor for these branches." };
+      const baseCommit = simulation.commits.find(item => item.id === baseId);
+      const mainCommit = simulation.commits.find(item => item.id === mainId);
+      const featureCommit = simulation.commits.find(item => item.id === featureId);
+      if (!baseCommit || !mainCommit || !featureCommit) {
+        return { type: "error", message: "A branch points to a missing commit." };
+      }
+
+      const { mergedFiles, conflictCount } = mergeBranchFiles(
+        baseCommit.files,
+        mainCommit.files,
+        featureCommit.files
+      );
+      if (conflictCount > 0) {
+        simulation.pendingMerge = {
+          mainId,
+          featureId,
+          baseId,
+          mergedFiles,
+          conflictCount,
+          resolutionDrafts: {}
+        };
+        return { type: "conflicts", conflictCount };
+      }
+
+      const id = createMergeCommitInState(simulation, mergedFiles, mainId, featureId);
+      return { type: "merged", id };
+    }
+
+    function mergeFeatureIntoMain() {
+      const outcome = attemptMerge(state);
+      if (outcome.type === "pending") {
+        const message = "Cannot start another merge while conflicts remain unresolved. Resolve or cancel the current merge first; your resolution edits are preserved.";
+        setStatus(message, "warning");
+        setResolutionStatus(message, "warning");
+      } else if (outcome.type === "blocked" || outcome.type === "error") {
+        setStatus(outcome.message, "warning");
+      } else if (outcome.type === "up-to-date") {
+        setStatus("Already up to date.", "success");
+      } else if (outcome.type === "conflicts") {
+        showResolutionPanel();
+        setStatus(
+          `Merge stopped: ${outcome.conflictCount} conflict${outcome.conflictCount === 1 ? "" : "s"} found. Resolve all conflict markers to complete the merge.`,
+          "error"
+        );
+      } else {
+        finishMerge(outcome.id);
+      }
+    }
+
+    function finishMerge(id) {
       hideResolutionPanel();
       updateBranchUI();
       renderEditor();
       renderGraph();
       setStatus(`Merge succeeded. Created merge commit ${id}.`, "success");
+    }
+
+    function commitEdges(commits) {
+      return commits.flatMap(commit =>
+        commit.parents.map(parentId => ({ parentId, childId: commit.id }))
+      );
     }
 
     function showResolutionPanel() {
@@ -743,8 +820,14 @@ Date: December 16, 2026
         const editor = document.createElement("textarea");
         editor.className = "conflict-editor";
         editor.dataset.file = name;
-        editor.value = text;
+        editor.value = Object.prototype.hasOwnProperty.call(
+          state.pendingMerge.resolutionDrafts,
+          name
+        ) ? state.pendingMerge.resolutionDrafts[name] : text;
         editor.spellcheck = false;
+        editor.addEventListener("input", () => {
+          saveResolutionDraft(state.pendingMerge, name, editor.value);
+        });
         wrapper.append(label, editor);
         container.append(wrapper);
       }
@@ -755,6 +838,10 @@ Date: December 16, 2026
       if (!status) return;
       status.textContent = message;
       status.className = `status ${kind}`.trim();
+    }
+
+    function saveResolutionDraft(pendingMerge, file, text) {
+      pendingMerge.resolutionDrafts[file] = text;
     }
 
     function hideResolutionPanel() {
@@ -778,11 +865,13 @@ Date: December 16, 2026
         resolved[editor.dataset.file] = text;
       }
 
-      createMergeCommit(
+      const id = createMergeCommitInState(
+        state,
         resolved,
         state.pendingMerge.mainId,
         state.pendingMerge.featureId
       );
+      finishMerge(id);
     }
 
     function cancelMerge() {
@@ -799,6 +888,14 @@ Date: December 16, 2026
 
     function workingIndicatorText(commitId, dirty) {
       return dirty ? "Unsaved working changes" : `HEAD ${commitId}`;
+    }
+
+    function isWorkingTreeDirty(simulation, branch) {
+      const commit = simulation.commits.find(item => item.id === simulation.branches[branch]);
+      if (!commit) return false;
+      const working = simulation.working[branch] || {};
+      const names = new Set([...Object.keys(commit.files), ...Object.keys(working)]);
+      return [...names].some(name => commit.files[name] !== working[name]);
     }
 
     function setStatus(message, kind = "") {
@@ -856,7 +953,8 @@ Date: December 16, 2026
 
       document.getElementById("sourceEditor").value = working[activeFile] || "";
       const commitId = state.branches[state.head];
-      document.getElementById("workingIndicator").textContent = workingIndicatorText(commitId, false);
+      document.getElementById("workingIndicator").textContent =
+        workingIndicatorText(commitId, isWorkingTreeDirty(state, state.head));
     }
 
     function renderGraph() {
@@ -933,8 +1031,12 @@ Date: December 16, 2026
       svg.append(featureLabel);
     }
 
+    function resetSimulationState() {
+      return createInitialState();
+    }
+
     function resetSimulation() {
-      state = createInitialState();
+      state = resetSimulationState();
       activeFile = "player.js";
       hideResolutionPanel();
       updateBranchUI();
@@ -1041,12 +1143,179 @@ Date: December 16, 2026
         failures.push("conflict marker check: resolved text was flagged");
       }
 
+      let stateRegressionChecks = 0;
+      function checkState(name, condition) {
+        stateRegressionChecks++;
+        if (!condition) failures.push(`${name}: state regression check failed`);
+      }
+
+      function createBranchedState() {
+        const simulation = createInitialState();
+        simulation.branches.feature = simulation.branches.main;
+        simulation.working.feature = cloneFiles(simulation.working.main);
+        return simulation;
+      }
+
+      function editAndCommit(simulation, branch, file, edit) {
+        const files = cloneFiles(simulation.working[branch]);
+        files[file] = edit(files[file]);
+        return createCommitInState(simulation, branch, files);
+      }
+
+      const automatic = createBranchedState();
+      editAndCommit(automatic, "feature", "player.js", text => text.replace("score: 0", "score: 5"));
+      editAndCommit(automatic, "main", "player.js", text => text.replace("health: 100", "health: 200"));
+      const firstAutomaticMerge = attemptMerge(automatic);
+      const automaticMergeCount = automatic.commits.length;
+      const repeatedAutomaticMerge = attemptMerge(automatic);
+      checkState(
+        "repeat after automatic merge creates no redundant commit",
+        firstAutomaticMerge.type === "merged" &&
+          repeatedAutomaticMerge.type === "up-to-date" &&
+          automatic.commits.length === automaticMergeCount &&
+          automatic.commits.filter(commit => commit.merge).length === 1
+      );
+      const dirtyBranches = createBranchedState();
+      editAndCommit(
+        dirtyBranches,
+        "feature",
+        "player.js",
+        text => text.replace("health: 100", "health: 150")
+      );
+      editAndCommit(dirtyBranches, "main", "settings.json", text => text.replace(
+        '"difficulty": "normal"',
+        '"difficulty": "hard"'
+      ));
+      dirtyBranches.working.feature["player.js"] = dirtyBranches.working.feature["player.js"]
+        .replace("score: 0", "score: 5");
+      const dirtyBranchCommitCount = dirtyBranches.commits.length;
+      const dirtyMergeAttempt = attemptMerge(dirtyBranches);
+      checkState(
+        "merge refuses uncommitted edits without discarding them",
+        dirtyMergeAttempt.type === "blocked" &&
+          dirtyBranches.commits.length === dirtyBranchCommitCount &&
+        dirtyBranches.working.feature["player.js"].includes("score: 5")
+      );
+
+      const conflict = createBranchedState();
+      editAndCommit(conflict, "feature", "player.js", text => text.replace("health: 100", "health: 150"));
+      editAndCommit(conflict, "main", "player.js", text => text.replace("health: 100", "health: 200"));
+      const conflictOutcome = attemptMerge(conflict);
+      const pendingReference = conflict.pendingMerge;
+      saveResolutionDraft(
+        conflict.pendingMerge,
+        "player.js",
+        "partially edited: health: 175"
+      );
+      const pendingSnapshot = JSON.stringify(conflict.pendingMerge);
+      const commitsBeforeRetry = conflict.commits.length;
+      const retryDuringConflict = attemptMerge(conflict);
+      checkState(
+        "retry during unresolved conflict preserves pending merge and resolution draft",
+        conflictOutcome.type === "conflicts" &&
+          retryDuringConflict.type === "pending" &&
+          conflict.pendingMerge === pendingReference &&
+          JSON.stringify(conflict.pendingMerge) === pendingSnapshot &&
+          conflict.pendingMerge.resolutionDrafts["player.js"] === "partially edited: health: 175" &&
+          conflict.commits.length === commitsBeforeRetry
+      );
+
+      const resolvedFiles = cloneFiles(conflict.pendingMerge.mergedFiles);
+      resolvedFiles["player.js"] = resolvedFiles["player.js"].replace(
+        /<<<<<<< main\n[\s\S]*?\n=======\n[\s\S]*?\n>>>>>>> feature/,
+        "  health: 175,"
+      );
+      const manuallyResolvedMerge = createMergeCommitInState(
+        conflict,
+        resolvedFiles,
+        conflict.pendingMerge.mainId,
+        conflict.pendingMerge.featureId
+      );
+      const resolvedMergeCount = conflict.commits.length;
+      const repeatedResolvedMerge = attemptMerge(conflict);
+      checkState(
+        "repeat after manual conflict resolution is already up to date",
+        manuallyResolvedMerge &&
+          repeatedResolvedMerge.type === "up-to-date" &&
+          conflict.commits.length === resolvedMergeCount &&
+          conflict.commits.filter(commit => commit.merge).length === 1
+      );
+
+      const previousFeatureTip = automatic.branches.feature;
+      const mainOnlyCommit = editAndCommit(
+        automatic,
+        "main",
+        "settings.json",
+        text => text.replace('"difficulty": "normal"', '"difficulty": "hard"')
+      );
+      const newFeatureTip = editAndCommit(
+        automatic,
+        "feature",
+        "player.js",
+        text => text.replace('name: "Explorer"', 'name: "Ranger"')
+      );
+      const expectedBase = findCommonAncestor(
+        automatic.branches.main,
+        automatic.branches.feature,
+        automatic.commits
+      );
+      const subsequentMerge = attemptMerge(automatic);
+      const subsequentTip = automatic.commits.find(commit => commit.id === automatic.branches.main);
+      checkState(
+        "new feature commit merges against correct common ancestor",
+        expectedBase === previousFeatureTip &&
+          subsequentMerge.type === "merged" &&
+          subsequentTip.parents[0] === mainOnlyCommit &&
+          subsequentTip.parents[1] === newFeatureTip
+      );
+      checkState(
+        "subsequent merge preserves main and feature changes",
+        subsequentTip.files["settings.json"].includes('"difficulty": "hard"') &&
+          subsequentTip.files["player.js"].includes('name: "Ranger"') &&
+          subsequentTip.files["player.js"].includes("health: 200") &&
+          subsequentTip.files["player.js"].includes("score: 5")
+      );
+      const graphEdges = commitEdges(automatic.commits);
+      checkState(
+        "commit graph includes both merge-parent relationships",
+        graphEdges.some(edge =>
+          edge.parentId === subsequentTip.parents[0] && edge.childId === subsequentTip.id
+        ) &&
+          graphEdges.some(edge =>
+            edge.parentId === subsequentTip.parents[1] && edge.childId === subsequentTip.id
+          )
+      );
+
+      const resetState = resetSimulationState();
+      checkState(
+        "reset state clears branches, merge history, and pending conflicts",
+        automatic.commits.filter(commit => commit.merge).length >= 2 &&
+          resetState.commits.length === 1 &&
+          resetState.branches.main === "c1" &&
+          !resetState.branches.feature &&
+          resetState.pendingMerge === null &&
+          resetState.nextCommit === 2
+      );
+      checkState(
+        "branch HEAD indicator distinguishes clean and dirty working trees",
+        !isWorkingTreeDirty(automatic, "main") &&
+          workingIndicatorText(automatic.branches.main, false) === `HEAD ${automatic.branches.main}` &&
+        automatic.head === "main" &&
+        workingIndicatorText(automatic.branches.feature, false) === `HEAD ${automatic.branches.feature}` &&
+          (() => {
+            automatic.working.main["player.js"] += "\n// unsaved";
+            return isWorkingTreeDirty(automatic, "main") &&
+              workingIndicatorText(automatic.branches.main, true) === "Unsaved working changes";
+          })()
+      );
+
       const output = document.getElementById("testOutput");
       if (failures.length) {
         output.textContent = `FAILED\n${failures.join("\n")}`;
         output.className = "status error";
       } else {
-        output.textContent = `PASSED: ${cases.length} merge scenarios and 4 UI regression checks`;
+        output.textContent =
+          `PASSED: ${cases.length} merge scenarios, 4 UI regression checks, and ${stateRegressionChecks} merge-state regression checks`;
         output.className = "status success";
       }
     }
@@ -1061,7 +1330,8 @@ Date: December 16, 2026
     document.getElementById("testButton").addEventListener("click", runBuiltInTests);
     document.getElementById("sourceEditor").addEventListener("input", () => {
       saveEditorToWorking();
-      document.getElementById("workingIndicator").textContent = workingIndicatorText(state.branches[state.head], true);
+      document.getElementById("workingIndicator").textContent =
+        workingIndicatorText(state.branches[state.head], isWorkingTreeDirty(state, state.head));
     });
 
     window.GitMergeSimulator = Object.freeze({
@@ -1069,6 +1339,13 @@ Date: December 16, 2026
       mergeTextFiles,
       hasConflictMarkers,
       workingIndicatorText,
+      isWorkingTreeDirty,
+      getAncestors,
+      isAncestor,
+      findCommonAncestor,
+      mergeBranchFiles,
+      attemptMerge,
+      commitEdges,
       resetSimulation,
       runBuiltInTests
     });
