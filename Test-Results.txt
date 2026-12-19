@@ -1,0 +1,105 @@
+Author: Scott Zastrow
+Course: SEIS 606 – Vibe Coding
+Project: Final Exam Part 2
+Application: Git Branching and Merge Conflict Simulator
+Date: December 16, 2026
+
+TEST RESULTS
+
+Manual Verification by Scott Zastrow
+-------------------------------------
+Nine manual verification steps were completed:
+1. Ran the built-in tests.
+2. Created a feature branch.
+3. Committed independent changes.
+4. Verified branch isolation.
+5. Detected a merge conflict.
+6. Attempted an unresolved merge.
+7. Manually resolved the conflict.
+8. Verified the merge preserved the selected changes.
+9. Reset the simulation.
+
+Manual Result:
+All nine steps produced the expected core functionality.
+
+Manual UI Observations:
+1. After successfully committing changes to either branch, the header continued to display "Unsaved working changes." The committed branch instead needed to display the current HEAD commit.
+2. When attempting to complete a merge while conflict markers remained, the merge was correctly prevented, but no visible error message appeared in the conflict-resolution interface.
+
+Automated Verification
+----------------------
+JavaScript syntax:
+PASSED - The embedded JavaScript extracted from index.html compiled with new Function(...).
+
+Built-in JavaScript merge and UI checks:
+PASSED - 7 merge scenarios and 4 UI regression checks.
+
+The 7 merge scenarios cover:
+- Unchanged changes
+- Independent edits
+- Identical edits
+- Conflicting edits
+- Manual conflict resolution
+- Unresolved conflict markers
+- Resolved conflict markers
+
+The 4 UI regression checks cover:
+- Current HEAD display after a commit
+- Unsaved working-change display while editing
+- Detection of unresolved conflict markers
+- Acceptance of text after conflict markers are removed
+
+Java verification:
+PASSED - javac -d out src\Main.java
+PASSED - java -cp out Main
+Observed output: Final project ready.
+
+Corrections Applied
+-------------------
+1. Commit refresh:
+   - Added a workingIndicatorText helper.
+   - Updated renderEditor() to display "HEAD <commit-id>" after committed changes.
+   - Retained "Unsaved working changes" for actual editor input.
+   - Called renderEditor() after a successful commit.
+
+2. Visible conflict error:
+   - Added a dedicated resolutionStatus element to the merge-conflict panel.
+   - Added setResolutionStatus() for visible conflict feedback.
+   - Showed an initial merge-blocked message when conflicts are found.
+   - When markers remain and resolution completion is attempted, the panel now displays:
+     "Merge cannot be completed: conflict markers remain in <file>. Remove <<<<<<<, =======, and >>>>>>> markers and select the final text."
+
+Regression Coverage
+-------------------
+Added:
+- Working indicator HEAD/no-dirty-state test.
+- Unsaved working-change indicator test.
+- Unresolved conflict-marker detection test.
+- Resolved conflict-marker detection test.
+
+The existing merge rules were not changed.
+
+Final Manual Browser Regression
+-------------------------------
+The following final browser verification was personally completed by Scott Zastrow:
+
+- All seven merge scenarios and four UI regression checks passed.
+- After committing changes to the feature branch, the header correctly displayed HEAD c2 instead of "Unsaved working changes."
+- Conflicting changes of health: 150 on feature and health: 200 on main correctly triggered a merge conflict.
+- Attempting to complete the merge without removing conflict markers displayed a clear error identifying player.js and explaining the required corrective action.
+- Manually resolving the conflict to health: 175 successfully completed the merge and created merge commit c4.
+
+Remaining Limitations
+---------------------
+- Automated browser automation was not used for the final visual regression; the final browser results above are the user's personal manual observations.
+- The simulator uses browser memory and is not a persistent Git repository.
+- Commit history and working files reset when the page is reloaded unless reset simulation is used.
+
+Submission Archive
+------------------
+Archive: Scott-Zastrow-Final-Exam-Part2.zip
+Verified contents:
+- index.html
+- README.md
+- Agent-Transcript.md
+- Test-Results.txt

@@ -1,0 +1,1079 @@
+<!--
+Final Exam Code Project
+
+Author: Scott Zastrow
+University: University of St. Thomas
+Course: SEIS 606 - Vibe Coding, Fall 2026
+Assignment: Final Exam Mini-Project
+Date: December 16, 2026
+-->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Git Branching and Merge Conflict Simulator</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #172033;
+      --panel-2: #202b43;
+      --text: #edf2ff;
+      --muted: #aeb8d0;
+      --main: #38bdf8;
+      --feature: #a78bfa;
+      --merge: #34d399;
+      --danger: #fb7185;
+      --warning: #fbbf24;
+      --line: #35425f;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      color: var(--text);
+      background: var(--bg);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--line);
+      background: #111827;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { margin-bottom: 4px; font-size: 20px; }
+    h2 { font-size: 16px; }
+    .subtitle { color: var(--muted); font-size: 13px; }
+
+    button, select {
+      border: 1px solid #4b5875;
+      border-radius: 7px;
+      color: var(--text);
+      background: var(--panel-2);
+      font: inherit;
+    }
+
+    button {
+      min-height: 36px;
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+
+    button:hover:not(:disabled) { border-color: #8390ac; }
+    button:disabled { cursor: not-allowed; opacity: 0.45; }
+    button.primary { border-color: var(--main); background: #12324a; }
+    button.feature { border-color: var(--feature); background: #2c2550; }
+    button.danger { border-color: var(--danger); background: #4a2030; }
+    select { min-height: 36px; padding: 7px 10px; }
+
+    main {
+      display: grid;
+      grid-template-columns: 280px minmax(340px, 1fr) 360px;
+      min-height: calc(100vh - 86px);
+    }
+
+    .sidebar, .workspace, .history {
+      padding: 18px;
+    }
+
+    .sidebar { border-right: 1px solid var(--line); }
+    .history { border-left: 1px solid var(--line); }
+
+    .card {
+      margin-bottom: 16px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--panel);
+    }
+
+    .branch-row, .toolbar, .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .branch-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 8px;
+      border-radius: 999px;
+      background: #25314a;
+      font-size: 13px;
+    }
+
+    .branch-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--main);
+    }
+
+    .branch-badge.feature .branch-dot { background: var(--feature); }
+
+    .file-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .file-tab {
+      padding: 7px 10px;
+      border: 1px solid var(--line);
+      border-radius: 6px 6px 0 0;
+      background: var(--panel);
+      color: var(--muted);
+    }
+
+    .file-tab.active {
+      color: var(--text);
+      border-bottom-color: var(--panel);
+      background: var(--panel-2);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 420px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      color: var(--text);
+      background: #0b1220;
+      font: 14px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      tab-size: 2;
+    }
+
+    .status {
+      min-height: 52px;
+      margin: 12px 0 0;
+      padding: 10px;
+      border-left: 3px solid var(--main);
+      border-radius: 4px;
+      color: #dbe8ff;
+      background: #18263a;
+      white-space: pre-wrap;
+    }
+
+    .status.success { border-color: var(--merge); }
+    .status.error { border-color: var(--danger); }
+    .status.warning { border-color: var(--warning); }
+
+    #historyGraph {
+      width: 100%;
+      min-height: 260px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #0b1220;
+      overflow: auto;
+    }
+
+    #resolutionPanel { display: none; }
+    #resolutionPanel.active { display: block; }
+
+    .conflict-editor {
+      min-height: 240px;
+      margin-bottom: 12px;
+    }
+
+    .legend {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .legend span::before {
+      content: "";
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-right: 6px;
+      border-radius: 50%;
+      background: var(--main);
+    }
+
+    .legend .feature::before { background: var(--feature); }
+    .legend .merge::before { background: var(--merge); }
+
+    @media (max-width: 1050px) {
+      main { grid-template-columns: 220px minmax(320px, 1fr); }
+      .history { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--line); }
+      #historyGraph { min-height: 220px; }
+    }
+
+    @media (max-width: 720px) {
+      header { align-items: flex-start; }
+      main { display: block; }
+      .sidebar, .workspace, .history { border: 0; border-bottom: 1px solid var(--line); }
+      textarea { min-height: 300px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Git Branching &amp; Merge Conflict Simulator</h1>
+      <div class="subtitle">University of St. Thomas - SEIS 606 - Fall 2026</div>
+    </div>
+    <button id="resetButton" class="danger" type="button">Reset Simulation</button>
+  </header>
+
+  <main>
+    <aside class="sidebar">
+      <section class="card">
+        <h2>Branches</h2>
+        <div class="branch-row">
+          <label for="branchSelect">Checked out:</label>
+          <select id="branchSelect"></select>
+        </div>
+        <div class="button-row" style="margin-top: 10px;">
+          <button id="createFeatureButton" class="feature" type="button">Create feature branch</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Merge</h2>
+        <p class="subtitle">Merge <strong>feature</strong> into <strong>main</strong>.</p>
+        <button id="mergeButton" class="primary" type="button">Attempt Merge</button>
+      </section>
+
+      <section class="card">
+        <h2>Checks</h2>
+        <button id="testButton" type="button">Run Built-in Tests</button>
+        <div id="testOutput" class="status" aria-live="polite">No tests run.</div>
+      </section>
+    </aside>
+
+    <section class="workspace">
+      <div id="editorPanel">
+        <div class="toolbar">
+          <span id="currentBranchBadge" class="branch-badge">
+            <span class="branch-dot"></span>
+            <strong id="currentBranchName">main</strong>
+          </span>
+          <span id="workingIndicator" class="subtitle"></span>
+        </div>
+
+        <div class="file-tabs" id="fileTabs" style="margin-top: 14px;"></div>
+        <textarea id="sourceEditor" aria-label="Source file editor" spellcheck="false"></textarea>
+
+        <div class="button-row" style="margin-top: 10px;">
+          <button id="commitButton" class="primary" type="button">Commit Changes</button>
+        </div>
+        <div id="actionStatus" class="status" aria-live="polite"></div>
+      </div>
+
+      <section id="resolutionPanel" class="card" aria-live="polite">
+        <h2>Resolve Merge Conflicts</h2>
+        <p class="subtitle">
+          The merge commit has not been created. Remove every conflict marker and choose the final text.
+          Independent edits have already been merged automatically.
+        </p>
+        <div id="conflictEditors"></div>
+        <div id="resolutionStatus" class="status" aria-live="polite"></div>
+        <div class="button-row">
+          <button id="completeMergeButton" class="primary" type="button">Resolve and Complete Merge</button>
+          <button id="cancelMergeButton" type="button">Cancel Merge</button>
+        </div>
+      </section>
+    </section>
+
+    <aside class="history">
+      <section class="card">
+        <h2>Commit History</h2>
+        <svg id="historyGraph" role="img" aria-label="Visual commit history"></svg>
+      </section>
+      <section class="card">
+        <h2>Legend</h2>
+        <div class="legend">
+          <span>Main</span>
+          <span class="feature">Feature</span>
+          <span class="merge">Merge commit</span>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <script>
+    "use strict";
+
+    const INITIAL_FILES = Object.freeze({
+      "player.js": [
+        "const player = {",
+        "  name: \"Explorer\",",
+        "  health: 100,",
+        "  score: 0",
+        "};",
+        "",
+        "console.log(player.name);"
+      ].join("\n"),
+      "settings.json": [
+        "{",
+        "  \"difficulty\": \"normal\",",
+        "  \"sound\": true,",
+        "  \"music\": true",
+        "}"
+      ].join("\n")
+    });
+
+    let state;
+    let activeFile = "player.js";
+
+    function cloneFiles(files) {
+      return Object.fromEntries(Object.entries(files).map(([name, text]) => [name, text]));
+    }
+
+    function splitLines(text) {
+      return text === "" ? [] : text.replace(/\r\n/g, "\n").split("\n");
+    }
+
+    function joinLines(lines) {
+      return lines.join("\n");
+    }
+
+    function signature(value) {
+      return JSON.stringify(value);
+    }
+
+    function diffHunks(baseText, branchText) {
+      const base = splitLines(baseText);
+      const branch = splitLines(branchText);
+      const rows = base.length + 1;
+      const cols = branch.length + 1;
+      const lcs = Array.from({ length: rows }, () => new Uint32Array(cols));
+
+      for (let i = base.length - 1; i >= 0; i--) {
+        for (let j = branch.length - 1; j >= 0; j--) {
+          lcs[i][j] = base[i] === branch[j]
+            ? lcs[i + 1][j + 1] + 1
+            : Math.max(lcs[i + 1][j], lcs[i][j + 1]);
+        }
+      }
+
+      const hunks = [];
+      let current = null;
+      let i = 0;
+      let j = 0;
+
+      function closeHunk() {
+        if (current) {
+          hunks.push(current);
+          current = null;
+        }
+      }
+
+      while (i < base.length || j < branch.length) {
+        if (i < base.length && j < branch.length && base[i] === branch[j]) {
+          closeHunk();
+          i++;
+          j++;
+        } else if (
+          i < base.length &&
+          (j === branch.length || lcs[i + 1][j] >= lcs[i][j + 1])
+        ) {
+          if (!current) current = { start: i, deleteCount: 0, insert: [] };
+          current.deleteCount++;
+          i++;
+        } else {
+          if (!current) current = { start: i, deleteCount: 0, insert: [] };
+          current.insert.push(branch[j]);
+          j++;
+        }
+      }
+      closeHunk();
+      return hunks;
+    }
+
+    function hunkSignature(hunks) {
+      return signature(hunks);
+    }
+
+    function hunksOverlap(a, b) {
+      const aEnd = a.start + a.deleteCount;
+      const bEnd = b.start + b.deleteCount;
+      if (a.deleteCount === 0 && b.deleteCount === 0) {
+        return a.start === b.start;
+      }
+      return a.start < bEnd && b.start < aEnd;
+    }
+
+    function mergeTextFiles(baseText, oursText, theirsText) {
+      const base = splitLines(baseText);
+      const oursHunks = diffHunks(baseText, oursText);
+      const theirsHunks = diffHunks(baseText, theirsText);
+      const clusters = [];
+
+      for (const hunk of [...oursHunks.map(h => ({ side: "ours", hunk: h })),
+                           ...theirsHunks.map(h => ({ side: "theirs", hunk: h }))]) {
+        const connected = clusters.filter(cluster =>
+          cluster.some(item => hunksOverlap(item.hunk, hunk.hunk))
+        );
+
+        if (connected.length === 0) {
+          clusters.push([hunk]);
+        } else {
+          const merged = [hunk];
+          for (const cluster of connected) {
+            for (const item of cluster) merged.push(item);
+            clusters.splice(clusters.indexOf(cluster), 1);
+          }
+          let changed = true;
+          while (changed) {
+            changed = false;
+            for (let c = 0; c < clusters.length; c++) {
+              if (clusters[c].some(item =>
+                merged.some(other => hunksOverlap(item.hunk, other.hunk))
+              )) {
+                merged.push(...clusters[c]);
+                clusters.splice(c, 1);
+                changed = true;
+                break;
+              }
+            }
+          }
+          clusters.push(merged);
+        }
+      }
+
+      clusters.sort((a, b) => {
+        const aStart = Math.min(...a.map(item => item.hunk.start));
+        const bStart = Math.min(...b.map(item => item.hunk.start));
+        return aStart - bStart;
+      });
+
+      let result = [];
+      let cursor = 0;
+      let conflictCount = 0;
+
+      for (const cluster of clusters) {
+        const start = Math.min(...cluster.map(item => item.hunk.start));
+        const end = Math.max(...cluster.map(item =>
+          item.hunk.start + item.hunk.deleteCount
+        ));
+        result.push(...base.slice(cursor, start));
+
+        const oursItems = cluster.filter(item => item.side === "ours").map(item => item.hunk);
+        const theirsItems = cluster.filter(item => item.side === "theirs").map(item => item.hunk);
+
+        if (oursItems.length === 0) {
+          result.push(...applyHunks(base, [theirsItems], start, end));
+          cursor = end;
+        } else if (theirsItems.length === 0) {
+          result.push(...applyHunks(base, [oursItems], start, end));
+          cursor = end;
+        } else if (hunkSignature(oursItems) === hunkSignature(theirsItems)) {
+          result.push(...applyHunks(base, [oursItems], start, end));
+          cursor = end;
+        } else {
+          const baseSegment = base.slice(start, end);
+          const oursSegment = applyHunks(base, oursItems, start, end);
+          const theirsSegment = applyHunks(base, theirsItems, start, end);
+          result.push(`<<<<<<< main`);
+          result.push(...oursSegment);
+          result.push(`=======`);
+          result.push(...theirsSegment);
+          result.push(`>>>>>>> feature`);
+          conflictCount++;
+          cursor = end;
+        }
+      }
+      result.push(...base.slice(cursor));
+
+      return { text: joinLines(result), conflicts: conflictCount };
+    }
+
+    function applyHunks(base, hunksArg, clusterStart, clusterEnd) {
+      const hunks = Array.isArray(hunksArg[0]) ? hunksArg[0] : hunksArg;
+      if (hunks.length === 0) return base.slice(clusterStart, clusterEnd);
+
+      const sorted = [...hunks].sort((a, b) => a.start - b.start);
+      let result = [];
+      let cursor = clusterStart;
+
+      for (const hunk of sorted) {
+        if (hunk.start > cursor) result.push(...base.slice(cursor, hunk.start));
+        result.push(...hunk.insert);
+        cursor = Math.max(cursor, hunk.start + hunk.deleteCount);
+      }
+      if (cursor < clusterEnd) result.push(...base.slice(cursor, clusterEnd));
+      return result;
+    }
+
+    function createInitialState() {
+      const rootFiles = cloneFiles(INITIAL_FILES);
+      const initialCommit = {
+        id: "c1",
+        label: "Initial commit",
+        branch: "main",
+        parents: [],
+        files: rootFiles,
+        merge: false
+      };
+
+      const working = {
+        main: cloneFiles(rootFiles),
+        feature: null
+      };
+
+      return {
+        commits: [initialCommit],
+        branches: { main: "c1" },
+        head: "main",
+        working,
+        selectedFile: "player.js",
+        nextCommit: 2,
+        pendingMerge: null
+      };
+    }
+
+    function snapshotFiles(branch) {
+      const commitId = state.branches[branch];
+      const commit = state.commits.find(item => item.id === commitId);
+      return cloneFiles(commit.files);
+    }
+
+    function createFeatureBranch() {
+      if (state.branches.feature) {
+        setStatus("The feature branch already exists.", "warning");
+        return;
+      }
+      if (state.head !== "main") {
+        setStatus("Switch to main before creating the feature branch.", "warning");
+        return;
+      }
+
+      state.branches.feature = state.branches.main;
+      state.working.feature = cloneFiles(snapshotFiles("main"));
+      state.head = "feature";
+      updateBranchUI();
+      renderEditor();
+      renderGraph();
+      setStatus("Created feature from main and switched to it.", "success");
+    }
+
+    function switchBranch(branch) {
+      if (!state.branches[branch]) return;
+      saveEditorToWorking();
+      state.head = branch;
+      if (!state.working[branch]) {
+        state.working[branch] = cloneFiles(snapshotFiles(branch));
+      }
+      activeFile = Object.keys(state.working[branch])[0] || "player.js";
+      updateBranchUI();
+      renderEditor();
+      setStatus(`Switched to ${branch}.`, "success");
+    }
+
+    function saveEditorToWorking() {
+      const files = state.working[state.head];
+      if (files && activeFile in files) files[activeFile] = document.getElementById("sourceEditor").value;
+    }
+
+    function commitChanges() {
+      if (state.pendingMerge) {
+        setStatus("Resolve or cancel the pending merge before making more commits.", "warning");
+        return;
+      }
+
+      saveEditorToWorking();
+      const branch = state.head;
+      const baseFiles = snapshotFiles(branch);
+      const workingFiles = cloneFiles(state.working[branch]);
+      let changed = false;
+
+      for (const name of new Set([...Object.keys(baseFiles), ...Object.keys(workingFiles)])) {
+        if (baseFiles[name] !== workingFiles[name]) changed = true;
+      }
+      if (!changed) {
+        setStatus("No changes to commit on this branch.", "warning");
+        return;
+      }
+
+      const id = `c${state.nextCommit++}`;
+      const commit = {
+        id,
+        label: `${branch} edit`,
+        branch,
+        parents: [state.branches[branch]],
+        files: workingFiles,
+        merge: false
+      };
+      state.commits.push(commit);
+      state.branches[branch] = id;
+      state.working[branch] = cloneFiles(workingFiles);
+      renderEditor();
+      renderGraph();
+      setStatus(`Committed changes to ${branch} as ${id}.`, "success");
+    }
+
+    function getAncestors(commitId) {
+      const ancestors = new Set();
+      function visit(id) {
+        if (!id || ancestors.has(id)) return;
+        ancestors.add(id);
+        const commit = state.commits.find(item => item.id === id);
+        if (commit) commit.parents.forEach(visit);
+      }
+      visit(commitId);
+      return ancestors;
+    }
+
+    function findCommonAncestor(oursId, theirsId) {
+      const oursAncestors = getAncestors(oursId);
+      let candidate = theirsId;
+      const visited = new Set();
+
+      while (candidate && !visited.has(candidate)) {
+        if (oursAncestors.has(candidate)) return candidate;
+        visited.add(candidate);
+        const commit = state.commits.find(item => item.id === candidate);
+        candidate = commit && commit.parents.length ? commit.parents[0] : null;
+      }
+      return oursAncestors.has(theirsId) ? theirsId : "c1";
+    }
+
+    function mergeFeatureIntoMain() {
+      if (state.pendingMerge) {
+        setStatus("Resolve the current merge conflict before trying another merge.", "warning");
+        return;
+      }
+      if (state.head !== "main") {
+        setStatus("Switch to main before merging feature into main.", "warning");
+        return;
+      }
+      if (!state.branches.feature) {
+        setStatus("Create the feature branch first.", "warning");
+        return;
+      }
+
+      const mainId = state.branches.main;
+      const featureId = state.branches.feature;
+      if (mainId === featureId) {
+        setStatus("Main and feature are unchanged since feature creation. Nothing to merge.", "warning");
+        return;
+      }
+
+      const baseId = findCommonAncestor(mainId, featureId);
+      const baseCommit = state.commits.find(item => item.id === baseId);
+      const mainCommit = state.commits.find(item => item.id === mainId);
+      const featureCommit = state.commits.find(item => item.id === featureId);
+      const baseFiles = cloneFiles(baseCommit.files);
+      const mainFiles = cloneFiles(mainCommit.files);
+      const featureFiles = cloneFiles(featureCommit.files);
+      const mergedFiles = {};
+      let conflictCount = 0;
+
+      for (const name of new Set([...Object.keys(baseFiles), ...Object.keys(mainFiles), ...Object.keys(featureFiles)])) {
+        const baseText = baseFiles[name] || "";
+        const mainText = mainFiles[name] || "";
+        const featureText = featureFiles[name] || "";
+        const result = mergeTextFiles(baseText, mainText, featureText);
+        mergedFiles[name] = result.text;
+        conflictCount += result.conflicts;
+      }
+
+      if (conflictCount > 0) {
+        state.pendingMerge = {
+          mainId,
+          featureId,
+          baseId,
+          mergedFiles,
+          conflictCount
+        };
+        showResolutionPanel();
+        setStatus(
+          `Merge stopped: ${conflictCount} conflict${conflictCount === 1 ? "" : "s"} found. Resolve all conflict markers to complete the merge.`,
+          "error"
+        );
+        return;
+      }
+
+      createMergeCommit(mergedFiles, mainId, featureId);
+    }
+
+    function createMergeCommit(files, mainId, featureId) {
+      const id = `c${state.nextCommit++}`;
+      const commit = {
+        id,
+        label: "Merge feature into main",
+        branch: "main",
+        parents: [mainId, featureId],
+        files: cloneFiles(files),
+        merge: true
+      };
+      state.commits.push(commit);
+      state.branches.main = id;
+      state.working.main = cloneFiles(files);
+      state.pendingMerge = null;
+      hideResolutionPanel();
+      updateBranchUI();
+      renderEditor();
+      renderGraph();
+      setStatus(`Merge succeeded. Created merge commit ${id}.`, "success");
+    }
+
+    function showResolutionPanel() {
+      document.getElementById("editorPanel").style.display = "none";
+      const panel = document.getElementById("resolutionPanel");
+      panel.classList.add("active");
+      const container = document.getElementById("conflictEditors");
+      container.innerHTML = "";
+      setResolutionStatus(
+        "Merge blocked: conflict markers remain. Resolve every conflicted file before completing the merge.",
+        "error"
+      );
+
+      for (const [name, text] of Object.entries(state.pendingMerge.mergedFiles)) {
+        if (!text.includes("<<<<<<< main")) continue;
+        const wrapper = document.createElement("div");
+        const label = document.createElement("h3");
+        label.textContent = name;
+        const editor = document.createElement("textarea");
+        editor.className = "conflict-editor";
+        editor.dataset.file = name;
+        editor.value = text;
+        editor.spellcheck = false;
+        wrapper.append(label, editor);
+        container.append(wrapper);
+      }
+    }
+
+    function setResolutionStatus(message, kind = "") {
+      const status = document.getElementById("resolutionStatus");
+      if (!status) return;
+      status.textContent = message;
+      status.className = `status ${kind}`.trim();
+    }
+
+    function hideResolutionPanel() {
+      document.getElementById("resolutionPanel").classList.remove("active");
+      document.getElementById("editorPanel").style.display = "";
+    }
+
+    function completeMergeResolution() {
+      if (!state.pendingMerge) return;
+      const markerPattern = /(<<<<<<< main|=======|>>>>>>> feature)/;
+      const resolved = cloneFiles(state.pendingMerge.mergedFiles);
+
+      for (const editor of document.querySelectorAll("#conflictEditors textarea")) {
+        const text = editor.value.replace(/\r\n/g, "\n");
+        if (markerPattern.test(text)) {
+          const message = `Merge cannot be completed: conflict markers remain in ${editor.dataset.file}. Remove <<<<<<<, =======, and >>>>>>> markers and select the final text.`;
+          setStatus(message, "error");
+          setResolutionStatus(message, "error");
+          return;
+        }
+        resolved[editor.dataset.file] = text;
+      }
+
+      createMergeCommit(
+        resolved,
+        state.pendingMerge.mainId,
+        state.pendingMerge.featureId
+      );
+    }
+
+    function cancelMerge() {
+      state.pendingMerge = null;
+      hideResolutionPanel();
+      updateBranchUI();
+      renderEditor();
+      setStatus("Merge canceled. No merge commit was created.", "warning");
+    }
+
+    function hasConflictMarkers(text) {
+      return /(<<<<<<< main|=======|>>>>>>> feature)/.test(text);
+    }
+
+    function workingIndicatorText(commitId, dirty) {
+      return dirty ? "Unsaved working changes" : `HEAD ${commitId}`;
+    }
+
+    function setStatus(message, kind = "") {
+      const status = document.getElementById("actionStatus");
+      status.textContent = message;
+      status.className = `status ${kind}`.trim();
+    }
+
+    function updateBranchUI() {
+      const select = document.getElementById("branchSelect");
+      const branchNames = Object.keys(state.branches);
+      select.innerHTML = "";
+      for (const branch of branchNames) {
+        const option = document.createElement("option");
+        option.value = branch;
+        option.textContent = branch;
+        option.selected = branch === state.head;
+        select.append(option);
+      }
+
+      document.getElementById("createFeatureButton").disabled = Boolean(state.branches.feature);
+      document.getElementById("mergeButton").disabled = state.head !== "main" || !state.branches.feature;
+
+      const badge = document.getElementById("currentBranchBadge");
+      badge.classList.toggle("feature", state.head === "feature");
+      document.getElementById("currentBranchName").textContent = state.head;
+
+      const working = state.working[state.head];
+      if (!working) {
+        state.working[state.head] = cloneFiles(snapshotFiles(state.head));
+      }
+      const names = Object.keys(state.working[state.head]);
+      if (!names.includes(activeFile)) activeFile = names[0];
+    }
+
+    function renderEditor() {
+      const tabs = document.getElementById("fileTabs");
+      tabs.innerHTML = "";
+      const working = state.working[state.head];
+      if (!working) return;
+
+      for (const name of Object.keys(working)) {
+        const tab = document.createElement("button");
+        tab.type = "button";
+        tab.className = `file-tab ${name === activeFile ? "active" : ""}`;
+        tab.textContent = name;
+        tab.addEventListener("click", () => {
+          saveEditorToWorking();
+          activeFile = name;
+          renderEditor();
+          setStatus(`Editing ${name} on ${state.head}.`, "");
+        });
+        tabs.append(tab);
+      }
+
+      document.getElementById("sourceEditor").value = working[activeFile] || "";
+      const commitId = state.branches[state.head];
+      document.getElementById("workingIndicator").textContent = workingIndicatorText(commitId, false);
+    }
+
+    function renderGraph() {
+      const svg = document.getElementById("historyGraph");
+      svg.innerHTML = "";
+      const laneX = { main: 70, feature: 170 };
+      const rowHeight = 58;
+      const height = Math.max(260, state.commits.length * rowHeight + 50);
+      svg.setAttribute("viewBox", `0 0 240 ${height}`);
+      svg.setAttribute("height", height);
+
+      const positions = {};
+      state.commits.forEach((commit, index) => {
+        let lane = commit.branch === "feature" ? "feature" : "main";
+        if (commit.merge) lane = "main";
+        const x = laneX[lane];
+        const y = 35 + index * rowHeight;
+        positions[commit.id] = { x, y };
+
+        for (const parentId of commit.parents) {
+          const parent = positions[parentId];
+          if (parent) {
+            const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+            line.setAttribute("x1", parent.x);
+            line.setAttribute("y1", parent.y);
+            line.setAttribute("x2", x);
+            line.setAttribute("y2", y);
+            line.setAttribute("stroke", commit.merge ? "#34d399" : "#65728f");
+            line.setAttribute("stroke-width", "2");
+            svg.append(line);
+          }
+        }
+
+        const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        circle.setAttribute("cx", x);
+        circle.setAttribute("cy", y);
+        circle.setAttribute("r", "12");
+        circle.setAttribute("fill", commit.merge ? "#34d399" : (lane === "feature" ? "#a78bfa" : "#38bdf8"));
+        circle.setAttribute("stroke", "#0b1220");
+        circle.setAttribute("stroke-width", "3");
+        svg.append(circle);
+
+        const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        text.setAttribute("x", x + 20);
+        text.setAttribute("y", y - 2);
+        text.setAttribute("fill", "#edf2ff");
+        text.setAttribute("font-size", "12");
+        text.textContent = commit.id;
+        svg.append(text);
+
+        const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        label.setAttribute("x", x + 20);
+        label.setAttribute("y", y + 14);
+        label.setAttribute("fill", "#aeb8d0");
+        label.setAttribute("font-size", "11");
+        label.textContent = commit.label;
+        svg.append(label);
+      });
+
+      const mainLabel = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      mainLabel.setAttribute("x", 58);
+      mainLabel.setAttribute("y", 18);
+      mainLabel.setAttribute("fill", "#38bdf8");
+      mainLabel.setAttribute("font-size", "11");
+      mainLabel.textContent = "main";
+      svg.append(mainLabel);
+
+      const featureLabel = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      featureLabel.setAttribute("x", 154);
+      featureLabel.setAttribute("y", 18);
+      featureLabel.setAttribute("fill", "#a78bfa");
+      featureLabel.setAttribute("font-size", "11");
+      featureLabel.textContent = "feature";
+      svg.append(featureLabel);
+    }
+
+    function resetSimulation() {
+      state = createInitialState();
+      activeFile = "player.js";
+      hideResolutionPanel();
+      updateBranchUI();
+      renderEditor();
+      renderGraph();
+      setStatus("Simulation reset to the initial main branch.", "success");
+    }
+
+    function runBuiltInTests() {
+      const cases = [
+        {
+          name: "unchanged",
+          base: "one\ntwo",
+          ours: "one\ntwo",
+          theirs: "one\ntwo",
+          conflicts: 0,
+          text: "one\ntwo"
+        },
+        {
+          name: "independent edits",
+          base: "one\ntwo\nthree",
+          ours: "ONE\ntwo\nthree",
+          theirs: "one\ntwo\nTHREE",
+          conflicts: 0,
+          text: "ONE\ntwo\nTHREE"
+        },
+        {
+          name: "identical edits",
+          base: "one\ntwo",
+          ours: "one\nTWO",
+          theirs: "one\nTWO",
+          conflicts: 0,
+          text: "one\nTWO"
+        },
+        {
+          name: "conflicting edits",
+          base: "one\ntwo",
+          ours: "one\nOURS",
+          theirs: "one\nTHEIRS",
+          conflicts: 1
+        },
+        {
+          name: "manual conflict resolution",
+          base: "one\ntwo",
+          ours: "one\nOURS",
+          theirs: "one\nTHEIRS",
+          conflicts: 1,
+          resolved: "one\nOURS"
+        },
+        {
+          name: "unresolved conflict markers",
+          base: "one\ntwo",
+          ours: "one\nOURS",
+          theirs: "one\nTHEIRS",
+          conflicts: 1,
+          unresolvedMarkers: true
+        },
+        {
+          name: "resolved conflict markers",
+          base: "one\ntwo",
+          ours: "one\nOURS",
+          theirs: "one\nTHEIRS",
+          conflicts: 1,
+          resolvedText: "one\nOURS"
+        }
+      ];
+
+      const failures = [];
+      for (const test of cases) {
+        const result = mergeTextFiles(test.base, test.ours, test.theirs);
+        if (result.conflicts !== test.conflicts) {
+          failures.push(`${test.name}: expected ${test.conflicts} conflicts, got ${result.conflicts}`);
+        }
+        if (test.text !== undefined && result.text !== test.text) {
+          failures.push(`${test.name}: unexpected merged text`);
+        }
+        if (test.resolved !== undefined) {
+          const resolved = result.text.replace(
+            /<<<<<<< main\n([\s\S]*?)\n=======\n[\s\S]*?\n>>>>>>> feature/,
+            "$1"
+          );
+          if (resolved !== test.resolved) {
+            failures.push(`${test.name}: manual resolution did not preserve the selected text`);
+          }
+        }
+        if (test.unresolvedMarkers && !hasConflictMarkers(result.text)) {
+          failures.push(`${test.name}: conflict markers were not retained`);
+        }
+        if (test.resolvedText !== undefined && hasConflictMarkers(test.resolvedText)) {
+          failures.push(`${test.name}: resolved text unexpectedly contains conflict markers`);
+        }
+      }
+
+      if (workingIndicatorText("c2", false) !== "HEAD c2") {
+        failures.push("committed status: expected HEAD c2");
+      }
+      if (workingIndicatorText("c2", true) !== "Unsaved working changes") {
+        failures.push("working status: expected Unsaved working changes");
+      }
+      if (!hasConflictMarkers("<<<<<<< main\nOURS\n=======\nTHEIRS\n>>>>>>> feature")) {
+        failures.push("conflict marker check: expected markers to be detected");
+      }
+      if (hasConflictMarkers("one\nOURS\nTHEIRS")) {
+        failures.push("conflict marker check: resolved text was flagged");
+      }
+
+      const output = document.getElementById("testOutput");
+      if (failures.length) {
+        output.textContent = `FAILED\n${failures.join("\n")}`;
+        output.className = "status error";
+      } else {
+        output.textContent = `PASSED: ${cases.length} merge scenarios and 4 UI regression checks`;
+        output.className = "status success";
+      }
+    }
+
+    document.getElementById("createFeatureButton").addEventListener("click", createFeatureBranch);
+    document.getElementById("branchSelect").addEventListener("change", event => switchBranch(event.target.value));
+    document.getElementById("commitButton").addEventListener("click", commitChanges);
+    document.getElementById("mergeButton").addEventListener("click", mergeFeatureIntoMain);
+    document.getElementById("completeMergeButton").addEventListener("click", completeMergeResolution);
+    document.getElementById("cancelMergeButton").addEventListener("click", cancelMerge);
+    document.getElementById("resetButton").addEventListener("click", resetSimulation);
+    document.getElementById("testButton").addEventListener("click", runBuiltInTests);
+    document.getElementById("sourceEditor").addEventListener("input", () => {
+      saveEditorToWorking();
+      document.getElementById("workingIndicator").textContent = workingIndicatorText(state.branches[state.head], true);
+    });
+
+    window.GitMergeSimulator = Object.freeze({
+      diffHunks,
+      mergeTextFiles,
+      hasConflictMarkers,
+      workingIndicatorText,
+      resetSimulation,
+      runBuiltInTests
+    });
+
+    resetSimulation();
+  </script>
+</body>
+</html>

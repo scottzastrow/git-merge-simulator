@@ -1,0 +1,26 @@
+# Compiled and generated output
+out/
+build/
+dist/
+target/
+bin/
+
+# IDE and editor metadata
+.idea/
+.vscode/
+*.iml
+
+# Local archives and operating-system files
+*.zip
+*.tar
+*.gz
+.DS_Store
+Thumbs.db
+
+# Local environment configuration
+.env
+.env.*
+!.env.example
+
+# Unrelated Java starter files
+src/
