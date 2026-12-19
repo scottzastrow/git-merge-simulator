@@ -1044,6 +1044,10 @@ README.md now describes the three-file architecture, relative paths, direct loca
 - No user-reported manual testing is added for this refactor. The workflow run above was agent-driven browser automation.
 - Static-host verification is pending until deployment of this branch.
 
+#### Deployment Diagnostic and Correction
+
+After pushing the first refactor commit to `main`, the first hosted Chrome run found a single console error: the browser's implicit request for `/favicon.ico` returned 404. The linked CSS and JavaScript were not the source of the error. To meet the no-missing-resource requirement without adding an asset or dependency, the agent added `<link rel="icon" href="data:,">` in the document head. A local Chrome rerun confirmed no favicon request, console errors, or failed resources; all 20 tests passed and the screenshot remained pixel-identical. The corrected document must be pushed and hosted verification repeated before v1.2.0 can be tagged.
+
 #### Files
 
 - Added: `css/styles.css`, `js/simulator.js`.
