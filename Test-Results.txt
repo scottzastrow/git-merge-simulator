@@ -203,3 +203,13 @@ GITHUB PAGES RELEASE VERIFICATION
 - Live URL: https://scottzastrow.github.io/git-merge-simulator/
 
 This deployment test confirms the published page and in-browser test runner. The end-to-end branching/conflict/resolution scenario was manually verified by the user as listed above, not replayed by the agent in the hosted browser.
+
+RELEASE PUBLICATION
+-------------------
+- Portfolio implementation commit: `58273675ea51042d7bdab086c82fd54903a59c60`.
+- Release documentation and deployment commit: `5a9600862ef717ef35297e1f6b23ecbf190fc1fe`.
+- `feature/merge-state-handling` was fast-forward merged to `main`; `main` was pushed to `origin`.
+- Annotated tag `v1.1.0` was pushed. It points to release commit `5a9600862ef717ef35297e1f6b23ecbf190fc1fe`.
+- The original annotated `v1.0.0` tag still points to baseline commit `0f9efa1f98c3983a6db6a79beedda9cf8b37b6d7`.
+- GitHub Pages is enabled from `main` at `/`. The deployed URL returned HTTP 200 and final hosted Chrome verification passed all 20 checks.
+- The original academic ZIP was moved outside the project directory by the user; it was not recreated or published.

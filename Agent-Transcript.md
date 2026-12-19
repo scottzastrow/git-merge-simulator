@@ -897,8 +897,14 @@ The agent separately ran the page in headless Chrome from a local `file://` URL,
 
 #### Release Execution
 
-The portfolio implementation was committed on `feature/merge-state-handling` as `58273675ea51042d7bdab086c82fd54903a59c60` (`Enhance merge-state handling for portfolio release`). It was fast-forward merged to `main` and pushed to `origin/main`. The v1.0.0 tag still points to the original academic baseline commit.
+The portfolio implementation was committed on `feature/merge-state-handling` as `58273675ea51042d7bdab086c82fd54903a59c60` (`Enhance merge-state handling for portfolio release`). It was fast-forward merged to `main` and pushed to `origin/main`.
 
 GitHub Pages was enabled through the repository Pages API (HTTP 201), configured for `main` at `/`. The URL `https://scottzastrow.github.io/git-merge-simulator/` returned HTTP 200 and served the expected simulator. Headless Chrome opened that hosted URL, confirmed the title and initial `HEAD c1`, clicked the built-in test button, and observed all 20 checks pass. This hosted browser verification is separate from the user's manual end-to-end workflow results recorded above.
 
-README.md and CHANGELOG.md now identify the verified live URL and released portfolio enhancements. The release tag and the final documentation commit will be recorded after they are created and verified.
+README.md and CHANGELOG.md identify the verified live URL and released portfolio enhancements. Final release documentation was committed as `5a9600862ef717ef35297e1f6b23ecbf190fc1fe` (`Finalize v1.1.0 portfolio release documentation`) and pushed to `main`. Annotated tag `v1.1.0` was pushed and points to this commit. Its remote tag object is `bf2c78dddd93446d055b07b4ecd3de8f33252c44`. The original annotated `v1.0.0` remains pointed at the original academic commit `0f9efa1f98c3983a6db6a79beedda9cf8b37b6d7`.
+
+The final deployed release was reloaded in Chrome, began at `HEAD c1`, and reported `PASSED: 7 merge scenarios, 4 UI regression checks, and 9 merge-state regression checks`. The academic ZIP had been moved outside the project directory by the user; it was not recreated or published.
+
+#### Release Publication Commit
+
+The final release verification above is being recorded in this post-release transcript update. This log-only commit follows the v1.1.0 release commit; the v1.1.0 tag remains pinned to the release commit identified above.
