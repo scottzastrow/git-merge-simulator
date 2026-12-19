@@ -2,9 +2,9 @@
 
 Notable project changes are documented here. Dates use the project activity dates recorded in the academic submission and portfolio development log.
 
-## v1.1.0 — Planned
+## v1.1.0 — Portfolio Enhancements
 
-**Status:** Planned; not released. The changes below are implemented on `feature/merge-state-handling` and have not been merged into `main` or published.
+**Released:** December 19, 2026
 
 - Replace redundant repeated merge commits with an **Already up to date.** response when the feature tip is already included in main.
 - Recalculate the common ancestor for later feature commits and preserve changes on both branches.
@@ -13,7 +13,7 @@ Notable project changes are documented here. Dates use the project activity date
 - Add nine merge-state regression checks while preserving the original seven merge scenarios and four UI checks.
 - Add quick-start guidance and rewrite the README for a public portfolio audience.
 - Remove the unrelated local Java starter and compiled output; retain local IntelliJ configuration and exclude IDE metadata from publication.
-- Prepare the root-level standalone page and documentation for a future GitHub Pages deployment. Pages has not been enabled or verified.
+- Deploy the root-level standalone page to GitHub Pages from `main` at `/`: <https://scottzastrow.github.io/git-merge-simulator/>.
 
 ## v1.0.0 — Original Academic Submission
 

@@ -897,4 +897,8 @@ The agent separately ran the page in headless Chrome from a local `file://` URL,
 
 #### Release Execution
 
-Release commits, push, tag, and Pages deployment verification are to be recorded here only after each action has been performed and observed. A deployment URL will be described as live only after its published page and test runner are verified.
+The portfolio implementation was committed on `feature/merge-state-handling` as `58273675ea51042d7bdab086c82fd54903a59c60` (`Enhance merge-state handling for portfolio release`). It was fast-forward merged to `main` and pushed to `origin/main`. The v1.0.0 tag still points to the original academic baseline commit.
+
+GitHub Pages was enabled through the repository Pages API (HTTP 201), configured for `main` at `/`. The URL `https://scottzastrow.github.io/git-merge-simulator/` returned HTTP 200 and served the expected simulator. Headless Chrome opened that hosted URL, confirmed the title and initial `HEAD c1`, clicked the built-in test button, and observed all 20 checks pass. This hosted browser verification is separate from the user's manual end-to-end workflow results recorded above.
+
+README.md and CHANGELOG.md now identify the verified live URL and released portfolio enhancements. The release tag and the final documentation commit will be recorded after they are created and verified.

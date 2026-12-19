@@ -194,3 +194,12 @@ Observed result:
 - Browser test button: `PASSED: 7 merge scenarios, 4 UI regression checks, and 9 merge-state regression checks` (20 total).
 
 This confirms direct-file loading and the in-browser test runner in Chrome. It does not claim that GitHub Pages has been deployed or verified.
+
+GITHUB PAGES RELEASE VERIFICATION
+---------------------------------
+- GitHub Pages was enabled through the repository Pages API with source `main` and path `/` (HTTP 201).
+- The deployment URL returned HTTP 200 and served the expected simulator title and built-in test runner.
+- Headless Chrome opened the deployed URL, verified the initial `HEAD c1` state, clicked **Run Built-in Tests**, and reported: `PASSED: 7 merge scenarios, 4 UI regression checks, and 9 merge-state regression checks`.
+- Live URL: https://scottzastrow.github.io/git-merge-simulator/
+
+This deployment test confirms the published page and in-browser test runner. The end-to-end branching/conflict/resolution scenario was manually verified by the user as listed above, not replayed by the agent in the hosted browser.

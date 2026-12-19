@@ -4,9 +4,9 @@ An interactive educational tool for exploring Git branches, three-way merges, me
 
 ## Live Demo
 
-Planned GitHub Pages URL: <https://scottzastrow.github.io/git-merge-simulator/>
+Live demo: <https://scottzastrow.github.io/git-merge-simulator/>
 
-The demo is not yet confirmed live.
+The site is deployed from the `main` branch at the repository root.
 
 ## Features
 
