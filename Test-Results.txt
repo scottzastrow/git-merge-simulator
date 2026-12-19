@@ -231,32 +231,14 @@ Refactor verification:
 - JavaScript syntax after extraction: PASSED.
 - Built-in checks after extraction: `PASSED: 7 merge scenarios, 4 UI regression checks, and 9 merge-state regression checks` (20 total).
 - Headless Chrome opened the refactored index.html by `file://`; the page title and initial HEAD c1 rendered as expected.
-- Chrome loaded `./css/styles.css` and `./js/simulator.js`. The final local run had no console errors or failed resources.
-- Browser-driven end-to-end acceptance passed: feature branch and c2, health 150/200 conflict, rejection of unresolved markers, preservation of a partial health 175 resolution across another merge attempt, manual merge c4, already-up-to-date response, feature commit c5 with score 50, subsequent merge c6 preserving health 175 and score 50, six graph nodes and seven parent edges, and reset to main HEAD c1 with health 100, score 0, and a one-node graph.
-- Before/after headless Chrome screenshots at 1408 x 897 pixels were pixel-identical.
-
-Deployment diagnostic:
-- First hosted browser verification found Chrome's implicit `/favicon.ico` request returned 404. The root document now declares an empty data-URI icon to suppress that browser-default request without adding an external resource. The local browser confirmed the request is suppressed and the screenshot remains pixel-identical.
-- Static-host verification for the corrected release is pending; do not infer a successful deployment or release tag until it passes.
-
-
-ARCHITECTURAL REFACTOR v1.2.0
------------------------------
-Branch: refactor/separation-of-concerns
-Baseline: main synchronized with origin/main at `f834cb45d941510cb41bd69234cb26d3fca5aa93`; clean working tree before work.
-Preserved release tags: v1.0.0 and v1.1.0.
-
-Pre-refactor verification:
-- Existing inline JavaScript syntax: PASSED.
-- Built-in checks: `PASSED: 7 merge scenarios, 4 UI regression checks, and 9 merge-state regression checks` (20 total).
-
-Refactor verification:
-- JavaScript syntax after extraction: PASSED.
-- Built-in checks after extraction: `PASSED: 7 merge scenarios, 4 UI regression checks, and 9 merge-state regression checks` (20 total).
-- Headless Chrome opened the refactored index.html by `file://`; the page title and initial HEAD c1 rendered as expected.
 - Chrome loaded `./css/styles.css` and `./js/simulator.js`. No console errors or failed resources were observed.
 - Browser-driven end-to-end acceptance passed: feature branch and c2, health 150/200 conflict, rejection of unresolved markers, preservation of a partial health 175 resolution across another merge attempt, manual merge c4, already-up-to-date response, feature commit c5 with score 50, subsequent merge c6 preserving health 175 and score 50, six graph nodes and seven parent edges, and reset to main HEAD c1 with health 100, score 0, and a one-node graph.
 - Before/after headless Chrome screenshots at 1408 x 897 pixels were pixel-identical.
-- Local-file browser verification passed. Static-host verification is pending until the refactor is pushed and Pages redeploys.
+- Local-file browser verification passed.
 
 Browser-driven acceptance is automated interaction executed by the agent in headless Chrome; it is not represented as a new human manual test. Earlier human-performed manual results remain documented separately above.
+
+Hosted verification after correction:
+- First hosted browser verification found Chrome's implicit `/favicon.ico` request returned 404. Added `<link rel="icon" href="data:,">` to suppress the request without adding an external resource or changing appearance.
+- Corrected `main` commit `27394d5006f1dc061df207c2b82fd9991ad1c16b` deployed at https://scottzastrow.github.io/git-merge-simulator/ (HTTP 200); hosted CSS and JavaScript both returned HTTP 200.
+- Headless Chrome verified `HEAD c1`, one loaded stylesheet, the simulator JavaScript, and the data-URI icon. All 20 built-in checks passed. There were no HTTP errors, failed resource requests, console errors, or page exceptions.

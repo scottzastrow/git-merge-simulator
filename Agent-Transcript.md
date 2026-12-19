@@ -1031,7 +1031,7 @@ The agent confirmed that `main` and `origin/main` were synchronized at `f834cb45
 
 The existing style rules were extracted to `css/styles.css`, and the existing simulator JavaScript, state, event handling, graph renderer, and tests were extracted to `js/simulator.js`. The root `index.html` retains the interface markup and links to the required relative stylesheet and deferred script. Author/project attribution comments were added to all three source files. No application logic or style rule was intentionally changed.
 
-README.md now describes the three-file architecture, relative paths, direct local-file execution, and the same Pages URL; its 15-step walkthrough is retained. CHANGELOG.md records v1.2.0 as planned pending release. Test-Results.txt distinguishes pre/post checks, direct-file browser verification, browser-driven acceptance, visual comparison, and the hosted test still to be completed after deployment.
+README.md describes the three-file architecture, relative paths, direct local-file execution, and the same Pages URL; its 15-step walkthrough is retained. CHANGELOG.md is being finalized for v1.2.0. Test-Results.txt distinguishes pre/post checks, direct-file browser verification, browser-driven acceptance, visual comparison, and hosted verification.
 
 #### Verification Results
 
@@ -1042,11 +1042,11 @@ README.md now describes the three-file architecture, relative paths, direct loca
 - Browser-driven end-to-end acceptance passed for feature creation/c2, conflict on health 150/200, unresolved marker rejection, preserving a partial health 175 resolution across another merge attempt, manual merge c4, repeat merge, feature c5 with score 50, subsequent merge c6 retaining both health 175 and score 50, graph structure (six commits/seven parent edges), and reset to initial c1 state/files/graph.
 - Baseline and refactored screenshots were captured at 1408 x 897 pixels and compared pixel-by-pixel; they were identical.
 - No user-reported manual testing is added for this refactor. The workflow run above was agent-driven browser automation.
-- Static-host verification is pending until deployment of this branch.
+- The corrected main commit is deployed and the hosted application passed all 20 built-in checks in headless Chrome.
 
 #### Deployment Diagnostic and Correction
 
-After pushing the first refactor commit to `main`, the first hosted Chrome run found a single console error: the browser's implicit request for `/favicon.ico` returned 404. The linked CSS and JavaScript were not the source of the error. To meet the no-missing-resource requirement without adding an asset or dependency, the agent added `<link rel="icon" href="data:,">` in the document head. A local Chrome rerun confirmed no favicon request, console errors, or failed resources; all 20 tests passed and the screenshot remained pixel-identical. The corrected document must be pushed and hosted verification repeated before v1.2.0 can be tagged.
+After pushing the first refactor commit to `main`, the first hosted Chrome run found a single console error: the browser's implicit request for `/favicon.ico` returned 404. The linked CSS and JavaScript were not the source of the error. The agent added `<link rel="icon" href="data:,">` to suppress the implicit request without adding an asset or dependency. The correction was committed as `27394d5006f1dc061df207c2b82fd9991ad1c16b`, fast-forward merged to `main`, and pushed. GitHub Pages served the corrected HTML and both CSS/JS assets with HTTP 200. Headless Chrome confirmed `HEAD c1`, all 20 built-in checks passed, and no HTTP errors, failed requests, console errors, or page exceptions. The data-URI icon caused no visual change; local before/after screenshots remained pixel-identical.
 
 #### Files
 
@@ -1057,4 +1057,4 @@ After pushing the first refactor commit to `main`, the first hosted Chrome run f
 
 #### Release Status
 
-The v1.2.0 source and documentation are not yet committed, merged, pushed, or tagged. GitHub Pages deployment and hosted-resource/browser checks have not yet been performed. Record those outcomes here after completion; do not infer success.
+The refactor and favicon correction are committed and pushed on `main`; v1.2.0 documentation is being finalized. Hosted application verification has passed. Create and push annotated tag `v1.2.0` only after the final documentation commit is deployed and its hosted verification passes. The previous v1.0.0 and v1.1.0 tags remain unchanged.
