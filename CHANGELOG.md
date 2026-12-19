@@ -2,6 +2,14 @@
 
 Notable project changes are documented here. Dates use the project activity dates recorded in the academic submission and portfolio development log.
 
+## v1.2.0 — Planned
+
+**Status:** Architectural refactor in progress; not released.
+
+- Separate the HTML interface, CSS presentation, and JavaScript simulator into `index.html`, `css/styles.css`, and `js/simulator.js`.
+- Preserve offline `file://` execution and GitHub Pages hosting through relative resource paths.
+- Keep behavior, test expectations, and visual design unchanged.
+
 ## v1.1.0 — Portfolio Enhancements
 
 **Released:** December 19, 2026

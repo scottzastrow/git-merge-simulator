@@ -912,3 +912,145 @@ The final release verification above is being recorded in this post-release tran
 #### Post-Release Documentation Correction
 
 The final remote README review found one stale sentence describing v1.1.0 as planned and unreleased. The sentence was corrected to describe the actual v1.1.0 release. This is a documentation-only correction after the release tag; the tag remains pinned to its original release commit.
+
+### Phase 4 — Architectural Refactoring v1.2.0
+
+#### Human Prompt 12
+
+```text
+# Git Merge Simulator — Architectural Refactoring v1.2.0
+
+Author: Scott Zastrow
+Repository: https://github.com/scottzastrow/git-merge-simulator.git
+Current release: v1.1.0
+Target release: v1.2.0
+Live demo: https://scottzastrow.github.io/git-merge-simulator/
+
+## 1. Establish the Development Baseline
+
+- Verify that local main is synchronized with origin/main and the working tree is clean.
+- Preserve the existing v1.0.0 and v1.1.0 tags and commit history.
+- Run all 20 existing automated checks before refactoring.
+- Create a development branch named refactor/separation-of-concerns.
+
+## 2. Refactor the Application
+
+Separate the existing self-contained index.html into three files:
+
+- index.html — HTML structure and interface elements.
+- css/styles.css — All application styling, layout, colors, and responsive design.
+- js/simulator.js — All application logic, state management, event handling, graph rendering, and built-in tests.
+
+Use relative resource paths in index.html:
+
+<link rel="stylesheet" href="./css/styles.css">
+<script src="./js/simulator.js" defer></script>
+
+Preserve author and project attribution in each source file using the appropriate comment syntax.
+
+Mandatory rule: Change the architecture without changing the application's functionality or visual appearance.
+
+Do not introduce frameworks, npm, external dependencies, compilation requirements, or server-side functionality.
+
+Preserve offline execution by opening index.html directly with the css and js directories present.
+
+## 3. Regression Testing
+
+Preserve all existing test expectations.
+
+Verify:
+
+- All seven merge scenarios pass.
+- All four UI regression checks pass.
+- All nine merge-state regression checks pass.
+- JavaScript syntax is valid.
+- CSS and JavaScript load correctly.
+- No browser console errors or missing resources occur.
+- Branch creation, commits, conflict detection, manual resolution, repeated merges, subsequent merges, and reset continue to work.
+- The visual appearance remains unchanged.
+- Local file execution and static website hosting both work.
+
+Where available, use headless Chrome to compare the original and refactored application.
+
+Do not fabricate verification results. Document anything that cannot be verified.
+
+## 4. Update Documentation
+
+Update README.md to explain:
+
+- The new directory structure.
+- Separation of HTML, CSS, and JavaScript responsibilities.
+- Local execution requirements.
+- The unchanged GitHub Pages URL.
+- The absence of installation, compilation, and external dependencies.
+
+Preserve the existing 15-step manual walkthrough.
+
+Update CHANGELOG.md with the v1.2.0 architectural improvements.
+
+Append actual development and verification results to Test-Results.txt and Agent-Transcript.md.
+
+Continue maintaining the living agent transcript.
+
+## 5. Publish to GitHub
+
+After successful regression testing:
+
+1. Run git diff --check.
+2. Review all modified files.
+3. Commit the refactoring on the development branch.
+4. Merge the development branch into main.
+5. Push main to origin.
+6. Verify that GitHub Pages redeploys successfully.
+7. Verify that the existing live demo URL remains functional.
+8. Verify that the deployed CSS and JavaScript resources load correctly.
+9. Run all 20 built-in checks against the deployed application.
+10. Create and push annotated tag v1.2.0 after successful deployment verification.
+
+If any regression or deployment failure occurs, stop and report the issue before releasing v1.2.0.
+
+## 6. Final Report
+
+Report:
+
+- Files added and modified.
+- Final repository structure.
+- Before-and-after automated test results.
+- Local browser verification results.
+- Deployed browser verification results.
+- Final commit hash and release tag.
+- GitHub Pages deployment status.
+- Any remaining limitations.
+
+Preserve all previous releases and academic development evidence. Do not introduce unrelated features.
+```
+
+#### Agent Response 12 — Baseline and Implementation
+
+The agent confirmed that `main` and `origin/main` were synchronized at `f834cb45d941510cb41bd69234cb26d3fca5aa93`, the worktree was clean, and v1.0.0/v1.1.0 refs were present. The pre-refactor checks passed: 7 merge scenarios, 4 UI regressions, and 9 merge-state regressions. The branch `refactor/separation-of-concerns` was created.
+
+The existing style rules were extracted to `css/styles.css`, and the existing simulator JavaScript, state, event handling, graph renderer, and tests were extracted to `js/simulator.js`. The root `index.html` retains the interface markup and links to the required relative stylesheet and deferred script. Author/project attribution comments were added to all three source files. No application logic or style rule was intentionally changed.
+
+README.md now describes the three-file architecture, relative paths, direct local-file execution, and the same Pages URL; its 15-step walkthrough is retained. CHANGELOG.md records v1.2.0 as planned pending release. Test-Results.txt distinguishes pre/post checks, direct-file browser verification, browser-driven acceptance, visual comparison, and the hosted test still to be completed after deployment.
+
+#### Verification Results
+
+- Pre-refactor in-page checks: 20/20 passed.
+- Post-extraction JavaScript syntax: passed.
+- Post-extraction in-page checks: 20/20 passed.
+- Headless Chrome opened the refactored app using a `file://` URL. It loaded `./css/styles.css` and `./js/simulator.js`; no console errors or failed resources were observed.
+- Browser-driven end-to-end acceptance passed for feature creation/c2, conflict on health 150/200, unresolved marker rejection, preserving a partial health 175 resolution across another merge attempt, manual merge c4, repeat merge, feature c5 with score 50, subsequent merge c6 retaining both health 175 and score 50, graph structure (six commits/seven parent edges), and reset to initial c1 state/files/graph.
+- Baseline and refactored screenshots were captured at 1408 x 897 pixels and compared pixel-by-pixel; they were identical.
+- No user-reported manual testing is added for this refactor. The workflow run above was agent-driven browser automation.
+- Static-host verification is pending until deployment of this branch.
+
+#### Files
+
+- Added: `css/styles.css`, `js/simulator.js`.
+- Modified: `index.html`, `README.md`, `CHANGELOG.md`, `Test-Results.txt`, `Agent-Transcript.md`.
+- No tracked files deleted; no new dependencies or build tooling.
+- Previous v1.0.0 and v1.1.0 release history remains intact.
+
+#### Release Status
+
+The v1.2.0 source and documentation are not yet committed, merged, pushed, or tagged. GitHub Pages deployment and hosted-resource/browser checks have not yet been performed. Record those outcomes here after completion; do not infer success.

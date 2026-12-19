@@ -24,7 +24,15 @@ The site is deployed from the `main` branch at the repository root.
 
 ## Getting Started
 
-Open `index.html` directly in a modern browser. No installation, compilation, server, or external dependencies are required.
+Open `index.html` directly in a modern browser with the `css` and `js` directories beside it. No installation, compilation, server, or external dependencies are required. The same root page and relative resources are served by GitHub Pages at <https://scottzastrow.github.io/git-merge-simulator/>.
+
+### Project Structure
+
+- `index.html` contains the page structure and interface elements.
+- `css/styles.css` contains all presentation, layout, colors, and responsive styles.
+- `js/simulator.js` contains simulator logic, state, event handling, commit graph rendering, and built-in tests.
+
+The page loads `./css/styles.css` and `./js/simulator.js` using relative paths, so the project works offline when opened locally as well as on static hosting.
 
 ## Interactive Walkthrough
 

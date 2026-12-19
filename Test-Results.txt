@@ -215,3 +215,25 @@ RELEASE PUBLICATION
 - The original academic ZIP was moved outside the project directory by the user; it was not recreated or published.
 
 Post-release documentation review corrected a stale README sentence that still called v1.1.0 planned and unreleased. This documentation-only correction does not change the v1.1.0 tag target.
+
+
+ARCHITECTURAL REFACTOR v1.2.0
+-----------------------------
+Branch: refactor/separation-of-concerns
+Baseline: main synchronized with origin/main at `f834cb45d941510cb41bd69234cb26d3fca5aa93`; clean working tree before work.
+Preserved release tags: v1.0.0 and v1.1.0.
+
+Pre-refactor verification:
+- Existing inline JavaScript syntax: PASSED.
+- Built-in checks: `PASSED: 7 merge scenarios, 4 UI regression checks, and 9 merge-state regression checks` (20 total).
+
+Refactor verification:
+- JavaScript syntax after extraction: PASSED.
+- Built-in checks after extraction: `PASSED: 7 merge scenarios, 4 UI regression checks, and 9 merge-state regression checks` (20 total).
+- Headless Chrome opened the refactored index.html by `file://`; the page title and initial HEAD c1 rendered as expected.
+- Chrome loaded `./css/styles.css` and `./js/simulator.js`. No console errors or failed resources were observed.
+- Browser-driven end-to-end acceptance passed: feature branch and c2, health 150/200 conflict, rejection of unresolved markers, preservation of a partial health 175 resolution across another merge attempt, manual merge c4, already-up-to-date response, feature commit c5 with score 50, subsequent merge c6 preserving health 175 and score 50, six graph nodes and seven parent edges, and reset to main HEAD c1 with health 100, score 0, and a one-node graph.
+- Before/after headless Chrome screenshots at 1408 x 897 pixels were pixel-identical.
+- Local-file browser verification passed. Static-host verification is pending until the refactor is pushed and Pages redeploys.
+
+Browser-driven acceptance is automated interaction executed by the agent in headless Chrome; it is not represented as a new human manual test. Earlier human-performed manual results remain documented separately above.
