@@ -1057,4 +1057,4 @@ After pushing the first refactor commit to `main`, the first hosted Chrome run f
 
 #### Release Status
 
-The refactor and favicon correction are committed and pushed on `main`; v1.2.0 documentation is being finalized. Hosted application verification has passed. Create and push annotated tag `v1.2.0` only after the final documentation commit is deployed and its hosted verification passes. The previous v1.0.0 and v1.1.0 tags remain unchanged.
+The refactor, favicon correction, and release documentation are committed and pushed on `main`. Final documentation commit `14269e27dc147d628688dd187f27838ac8150d93` is published; Pages HTML, CSS, and JavaScript and the main-branch documentation files returned HTTP 200. Headless Chrome re-ran all 20 built-in checks against the deployed application with no HTTP, resource, console, or runtime errors. The application is ready for the annotated `v1.2.0` tag; the original `v1.0.0` and `v1.1.0` tags remain unchanged.

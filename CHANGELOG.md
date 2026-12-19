@@ -7,7 +7,6 @@ Notable project changes are documented here. Dates use the project activity date
 - Separate the HTML interface, CSS presentation, and JavaScript simulator into `index.html`, `css/styles.css`, and `js/simulator.js`.
 - Preserve offline `file://` execution and GitHub Pages hosting through relative resource paths.
 - Keep behavior, test expectations, and visual design unchanged.
-- Separate the root HTML, application styles, and simulator logic/tests without adding build tooling or runtime dependencies.
 - Suppress the browser's implicit missing-favicon request using an inline data URI, with no external asset or visual change.
 
 ## v1.1.0 — Portfolio Enhancements

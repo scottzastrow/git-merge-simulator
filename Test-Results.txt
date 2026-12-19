@@ -242,3 +242,5 @@ Hosted verification after correction:
 - First hosted browser verification found Chrome's implicit `/favicon.ico` request returned 404. Added `<link rel="icon" href="data:,">` to suppress the request without adding an external resource or changing appearance.
 - Corrected `main` commit `27394d5006f1dc061df207c2b82fd9991ad1c16b` deployed at https://scottzastrow.github.io/git-merge-simulator/ (HTTP 200); hosted CSS and JavaScript both returned HTTP 200.
 - Headless Chrome verified `HEAD c1`, one loaded stylesheet, the simulator JavaScript, and the data-URI icon. All 20 built-in checks passed. There were no HTTP errors, failed resource requests, console errors, or page exceptions.
+- Final documentation commit `14269e27dc147d628688dd187f27838ac8150d93` was pushed to `main`. Afterward, the live page, CSS, and JavaScript returned HTTP 200; the published README/changelog/test-results/transcript files returned HTTP 200 from the main branch.
+- Headless Chrome re-ran all 20 built-in checks against the published application after that documentation push: PASSED, with no HTTP errors, failed requests, browser console errors, or page exceptions.
