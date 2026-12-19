@@ -213,3 +213,5 @@ RELEASE PUBLICATION
 - The original annotated `v1.0.0` tag still points to baseline commit `0f9efa1f98c3983a6db6a79beedda9cf8b37b6d7`.
 - GitHub Pages is enabled from `main` at `/`. The deployed URL returned HTTP 200 and final hosted Chrome verification passed all 20 checks.
 - The original academic ZIP was moved outside the project directory by the user; it was not recreated or published.
+
+Post-release documentation review corrected a stale README sentence that still called v1.1.0 planned and unreleased. This documentation-only correction does not change the v1.1.0 tag target.

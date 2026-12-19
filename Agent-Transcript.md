@@ -908,3 +908,7 @@ The final deployed release was reloaded in Chrome, began at `HEAD c1`, and repor
 #### Release Publication Commit
 
 The final release verification above is being recorded in this post-release transcript update. This log-only commit follows the v1.1.0 release commit; the v1.1.0 tag remains pinned to the release commit identified above.
+
+#### Post-Release Documentation Correction
+
+The final remote README review found one stale sentence describing v1.1.0 as planned and unreleased. The sentence was corrected to describe the actual v1.1.0 release. This is a documentation-only correction after the release tag; the tag remains pinned to its original release commit.

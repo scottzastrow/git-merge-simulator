@@ -56,7 +56,7 @@ This is an educational, in-memory simulation—not a complete Git implementation
 
 The in-page **Run Built-in Tests** button covers seven original merge scenarios, four UI regressions, and merge-state regressions for repeated merges, pending conflict safety, uncommitted working-tree protection, later feature commits, common ancestors, retained main changes, reset behavior, branch/HEAD status, and merge-parent graph edges.
 
-See [Test-Results.txt](Test-Results.txt) for recorded automated results and separately identified manual browser acceptance results. To run the built-in checks, open `index.html` and select **Run Built-in Tests**. The walkthrough above provides a reproducible manual conflict-resolution and repeat-merge acceptance test. [CHANGELOG.md](CHANGELOG.md) distinguishes the released academic baseline from the planned, unreleased portfolio enhancements.
+See [Test-Results.txt](Test-Results.txt) for recorded automated results and separately identified manual browser acceptance results. To run the built-in checks, open `index.html` and select **Run Built-in Tests**. The walkthrough above provides a reproducible manual conflict-resolution and repeat-merge acceptance test. [CHANGELOG.md](CHANGELOG.md) distinguishes the original academic baseline from the portfolio enhancements released in v1.1.0.
 
 ## AI-Assisted Software Development
 
